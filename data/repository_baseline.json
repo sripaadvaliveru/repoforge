@@ -1,0 +1,46 @@
+{
+  "repository": "pallets/click",
+  "repository_url": "https://github.com/pallets/click.git",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "release_tag": "8.5.1",
+  "language": "Python",
+  "requires_python": ">=3.11",
+  "test_runner": "pytest",
+  "install_command": "pip install -e .",
+  "test_command": "python -m pytest -q",
+  "baseline_status": "passed",
+  "working_tree_clean": true,
+  "recorded_at": "2026-11-30",
+  "recorded_by": "RepoForge AI Phase 0 (foundation freeze)",
+  "tooling": {
+    "harbor": "0.25.0",
+    "harbor_required": "0.25.*",
+    "docker_engine": "29.3.0",
+    "git": "2.54.0.windows.1",
+    "factory_python": "3.12.14 (uv)",
+    "baseline_python_host": "3.11.9",
+    "baseline_python_container": "3.12.16"
+  },
+  "baseline_runs": [
+    {
+      "environment": "host (Windows 11, Python 3.11.9, pytest 8.4.1)",
+      "command": "python -m pytest -q",
+      "result": "2350 passed, 108 skipped, 31000 deselected, 1 xfailed in 18.69s",
+      "exit_code": 0,
+      "evidence": "reports/baseline_tests.log"
+    },
+    {
+      "environment": "task environment image (linux/amd64, Python 3.12.16, pytest 8.4.1)",
+      "command": "python -m pytest -q",
+      "result": "2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 13.38s",
+      "exit_code": 0,
+      "evidence": "reports/container_full_suite.log"
+    }
+  ],
+  "collected_test_count": 2459,
+  "notes": [
+    "All five generated tasks must start from this exact commit.",
+    "The Windows and Linux runs differ only in skip counts (platform-gated tests); no test fails in either environment.",
+    "pass_to_pass.json was generated from the Linux container collection because 3 parametrized ids render differently per platform."
+  ]
+}

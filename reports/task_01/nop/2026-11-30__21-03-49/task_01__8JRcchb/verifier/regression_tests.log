@@ -1,0 +1,17 @@
+ERROR: not found: /app/tests/test_utils/test__detect_program_name.py::test_detect_program_name[\\foo\\bar\\example.py-None-example.py]
+(no match in any of [<Module test__detect_program_name.py>])
+
+ERROR: not found: /app/tests/test_utils/test__detect_program_name.py::test_detect_program_name[example\\__main__.py-example-python -m example]
+(no match in any of [<Module test__detect_program_name.py>])
+
+ERROR: not found: /app/tests/test_utils/test__detect_program_name.py::test_detect_program_name[example\\cli.py-example-python -m example.cli]
+(no match in any of [<Module test__detect_program_name.py>])
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.1, pluggy-1.7.0
+rootdir: /app
+configfile: pyproject.toml
+plugins: json-ctrf-0.3.5
+collected 2456 items
+
+============================ no tests ran in 5.27s =============================

@@ -1,0 +1,2 @@
+applied solution patch:
+ M src/click/core.py

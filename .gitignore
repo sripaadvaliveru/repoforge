@@ -1,0 +1,26 @@
+# Virtual environments
+.venv/
+venv/
+vendor/
+*.venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Harbor run scratch output (keep curated evidence under reports/)
+jobs/
+*.log.tmp
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/

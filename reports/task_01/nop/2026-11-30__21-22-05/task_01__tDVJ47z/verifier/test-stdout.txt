@@ -1,0 +1,7 @@
+feature_tests_exit=1 regression_tests_exit=0 reward=0
+FAILED tests/test_feature_aliases.py::test_unknown_name_still_reports_no_such_command
+FAILED tests/test_feature_aliases.py::test_direct_command_construction_supports_aliases
+============================== 11 failed in 1.63s ==============================
+..........................                                               [100%]
+
+================= 2434 passed, 24 skipped, 1 xfailed in 15.94s =================

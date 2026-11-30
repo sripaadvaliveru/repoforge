@@ -1,0 +1,7 @@
+feature_tests_exit=0 regression_tests_exit=0 reward=1
+tests/test_feature_aliases.py ...........                                [100%]
+
+============================== 11 passed in 0.09s ==============================
+..........................                                               [100%]
+
+================= 2434 passed, 24 skipped, 1 xfailed in 15.58s =================

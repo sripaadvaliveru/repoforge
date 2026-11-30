@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "F:\\repoforge\\generated_tasks\\task_01"
+    },
+    "trial_name": "task_01__8JRcchb",
+    "trials_dir": "F:\\repoforge\\reports\\task_01\\nop\\2026-11-30__21-03-49",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "59d55ab0-d0cd-46e4-adf6-38da6f7284fa"
+}

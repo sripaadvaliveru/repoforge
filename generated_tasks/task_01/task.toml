@@ -1,0 +1,41 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "repoforge/task_01"
+version = "1.0.0"
+description = "Add alternative subcommand names (aliases) for click groups"
+authors = [{ name = "RepoForge AI" }]
+keywords = ["click", "cli", "subcommand", "aliases"]
+
+[metadata]
+repository = "pallets/click"
+repository_url = "https://github.com/pallets/click.git"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+base_commit_tag = "8.5.1"
+language = "Python"
+test_runner = "pytest"
+license = "BSD-3-Clause"
+hackathon = "Innodata AI Hackathon - Track 1"
+generator = "RepoForge AI 0.1.0"
+feature_test_file = "tests/test_feature_aliases.py"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

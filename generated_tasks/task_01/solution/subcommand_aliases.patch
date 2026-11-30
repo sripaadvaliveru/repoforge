@@ -1,0 +1,47 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..54cf181 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1047,6 +1047,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        aliases: t.Sequence[str] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1077,11 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        #: Alternative names that resolve to this command when a
++        #: :class:`Group` looks up a subcommand. Aliases are never listed
++        #: by :meth:`Group.list_commands` or shown in help output, and an
++        #: exact command name always takes precedence over an alias.
++        self.aliases = tuple(aliases) if aliases else ()
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1959,8 +1965,21 @@ class Group(Command):
+     def get_command(self, ctx: Context, cmd_name: str) -> Command | None:
+         """Given a context and a command name, this returns a :class:`Command`
+         object if it exists or returns ``None``.
++
++        A command can also be looked up through one of the alternative
++        names declared on another command with ``aliases``. Exact command
++        names always take precedence over aliases.
+         """
+-        return self.commands.get(cmd_name)
++        cmd = self.commands.get(cmd_name)
++
++        if cmd is not None:
++            return cmd
++
++        for candidate in self.commands.values():
++            if cmd_name in getattr(candidate, "aliases", ()):
++                return candidate
++
++        return None
+ 
+     def list_commands(self, ctx: Context) -> list[str]:
+         """Returns a list of subcommand names in the order they should appear."""

@@ -1,0 +1,152 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 11,
+            "passed": 0,
+            "failed": 11,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796052998.4505155,
+            "stop": 1796052999.7195768
+        },
+        "tests": [
+            {
+                "name": "tests/test_feature_aliases.py::test_alias_invokes_the_command",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0021710539999730827,
+                "start": 1796052998.5540915,
+                "stop": 1796052998.6677442,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py",
+                "trace": "def test_alias_invokes_the_command():\n>       result = CliRunner().invoke(build_cli(), [\"rb\"])\n                                    ^^^^^^^^^^^\n\ntests/test_feature_aliases.py:52: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntests/test_feature_aliases.py:19: in build_cli\n    @cli.command(\"revert\", aliases=[\"rb\", \"undo\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nf = <function build_cli.<locals>.revert at 0x7c8a32269440>\n\n    def decorator(f: _AnyCallable) -> CmdType:\n        if isinstance(f, Command):\n            raise TypeError(\"Attempted to convert a callback into a command twice.\")\n    \n        attr_params = attrs.pop(\"params\", None)\n        params = attr_params if attr_params is not None else []\n    \n        try:\n            decorator_params = f.__click_params__  # type: ignore\n        except AttributeError:\n            pass\n        else:\n            del f.__click_params__  # type: ignore\n            params.extend(reversed(decorator_params))\n    \n        if attrs.get(\"help\") is None:\n            attrs[\"help\"] = f.__doc__\n    \n        if t.TYPE_CHECKING:\n            assert cls is not None\n            assert not callable(name)\n    \n        if name is not None:\n            cmd_name = name\n        else:\n            cmd_name = f.__name__.lower().replace(\"_\", \"-\")\n            cmd_left, sep, suffix = cmd_name.rpartition(\"-\")\n    \n            if sep and suffix in {\"command\", \"cmd\", \"group\", \"grp\"}:\n                cmd_name = cmd_left\n    \n>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: Command.__init__() got an unexpected keyword argument 'aliases'\n\nsrc/click/decorators.py:248: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_second_alias_invokes_the_command",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0013549640002565866,
+                "start": 1796052998.6685615,
+                "stop": 1796052998.8159707,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py",
+                "trace": "def test_second_alias_invokes_the_command():\n>       result = CliRunner().invoke(build_cli(), [\"undo\"])\n                                    ^^^^^^^^^^^\n\ntests/test_feature_aliases.py:58: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntests/test_feature_aliases.py:19: in build_cli\n    @cli.command(\"revert\", aliases=[\"rb\", \"undo\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nf = <function build_cli.<locals>.revert at 0x7c8a32269a80>\n\n    def decorator(f: _AnyCallable) -> CmdType:\n        if isinstance(f, Command):\n            raise TypeError(\"Attempted to convert a callback into a command twice.\")\n    \n        attr_params = attrs.pop(\"params\", None)\n        params = attr_params if attr_params is not None else []\n    \n        try:\n            decorator_params = f.__click_params__  # type: ignore\n        except AttributeError:\n            pass\n        else:\n            del f.__click_params__  # type: ignore\n            params.extend(reversed(decorator_params))\n    \n        if attrs.get(\"help\") is None:\n            attrs[\"help\"] = f.__doc__\n    \n        if t.TYPE_CHECKING:\n            assert cls is not None\n            assert not callable(name)\n    \n        if name is not None:\n            cmd_name = name\n        else:\n            cmd_name = f.__name__.lower().replace(\"_\", \"-\")\n            cmd_left, sep, suffix = cmd_name.rpartition(\"-\")\n    \n            if sep and suffix in {\"command\", \"cmd\", \"group\", \"grp\"}:\n                cmd_name = cmd_left\n    \n>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: Command.__init__() got an unexpected keyword argument 'aliases'\n\nsrc/click/decorators.py:248: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_canonical_name_still_invokes_the_command",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0011561780002011801,
+                "start": 1796052998.8164613,
+                "stop": 1796052998.946395,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py",
+                "trace": "def test_canonical_name_still_invokes_the_command():\n>       result = CliRunner().invoke(build_cli(), [\"revert\"])\n                                    ^^^^^^^^^^^\n\ntests/test_feature_aliases.py:64: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntests/test_feature_aliases.py:19: in build_cli\n    @cli.command(\"revert\", aliases=[\"rb\", \"undo\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nf = <function build_cli.<locals>.revert at 0x7c8a32269e40>\n\n    def decorator(f: _AnyCallable) -> CmdType:\n        if isinstance(f, Command):\n            raise TypeError(\"Attempted to convert a callback into a command twice.\")\n    \n        attr_params = attrs.pop(\"params\", None)\n        params = attr_params if attr_params is not None else []\n    \n        try:\n            decorator_params = f.__click_params__  # type: ignore\n        except AttributeError:\n            pass\n        else:\n            del f.__click_params__  # type: ignore\n            params.extend(reversed(decorator_params))\n    \n        if attrs.get(\"help\") is None:\n            attrs[\"help\"] = f.__doc__\n    \n        if t.TYPE_CHECKING:\n            assert cls is not None\n            assert not callable(name)\n    \n        if name is not None:\n            cmd_name = name\n        else:\n            cmd_name = f.__name__.lower().replace(\"_\", \"-\")\n            cmd_left, sep, suffix = cmd_name.rpartition(\"-\")\n    \n            if sep and suffix in {\"command\", \"cmd\", \"group\", \"grp\"}:\n                cmd_name = cmd_left\n    \n>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: Command.__init__() got an unexpected keyword argument 'aliases'\n\nsrc/click/decorators.py:248: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_alias_passes_options_and_arguments_through",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.001280284999666037,
+                "start": 1796052998.9470983,
+                "stop": 1796052999.0510292,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py",
+                "trace": "def test_alias_passes_options_and_arguments_through():\n        @click.group()\n        def cli():\n            \"\"\"CLI with an option.\"\"\"\n    \n>       @cli.command(\"greet\", aliases=[\"hi\"])\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/test_feature_aliases.py:74: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nf = <function test_alias_passes_options_and_arguments_through.<locals>.greet at 0x7c8a3226a2a0>\n\n    def decorator(f: _AnyCallable) -> CmdType:\n        if isinstance(f, Command):\n            raise TypeError(\"Attempted to convert a callback into a command twice.\")\n    \n        attr_params = attrs.pop(\"params\", None)\n        params = attr_params if attr_params is not None else []\n    \n        try:\n            decorator_params = f.__click_params__  # type: ignore\n        except AttributeError:\n            pass\n        else:\n            del f.__click_params__  # type: ignore\n            params.extend(reversed(decorator_params))\n    \n        if attrs.get(\"help\") is None:\n            attrs[\"help\"] = f.__doc__\n    \n        if t.TYPE_CHECKING:\n            assert cls is not None\n            assert not callable(name)\n    \n        if name is not None:\n            cmd_name = name\n        else:\n            cmd_name = f.__name__.lower().replace(\"_\", \"-\")\n            cmd_left, sep, suffix = cmd_name.rpartition(\"-\")\n    \n            if sep and suffix in {\"command\", \"cmd\", \"group\", \"grp\"}:\n                cmd_name = cmd_left\n    \n>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: Command.__init__() got an unexpected keyword argument 'aliases'\n\nsrc/click/decorators.py:248: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_aliases_work_at_any_nesting_depth",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0009067080000022543,
+                "start": 1796052999.0514786,
+                "stop": 1796052999.2190492,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py",
+                "trace": "def test_aliases_work_at_any_nesting_depth():\n>       cli = build_nested_cli()\n              ^^^^^^^^^^^^^^^^^^\n\ntests/test_feature_aliases.py:90: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntests/test_feature_aliases.py:39: in build_nested_cli\n    @cli.group(\"mod\", aliases=[\"m\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1905: in decorator\n    cmd: Group = group(*args, **kwargs)(f)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:248: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <[AttributeError(\"'Group' object has no attribute 'name'\") raised in repr()] Group object at 0x7c8a3238b590>\nname = 'mod', commands = None, invoke_without_command = False\nno_args_is_help = None, subcommand_metavar = None, chain = False\nresult_callback = None\nkwargs = {'aliases': ['m'], 'callback': <function build_nested_cli.<locals>.mod at 0x7c8a32269b20>, 'help': 'Inner group.', 'params': []}\n\n    def __init__(\n        self,\n        name: str | None = None,\n        commands: cabc.MutableMapping[str, Command]\n        | cabc.Sequence[Command]\n        | None = None,\n        invoke_without_command: bool = False,\n        no_args_is_help: bool | None = None,\n        subcommand_metavar: str | None = None,\n        chain: bool = False,\n        result_callback: t.Callable[..., t.Any] | None = None,\n        **kwargs: t.Any,\n    ) -> None:\n>       super().__init__(name, **kwargs)\nE       TypeError: Command.__init__() got an unexpected keyword argument 'aliases'\n\nsrc/click/core.py:1743: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_exact_name_wins_over_a_conflicting_alias",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.004802313999789476,
+                "start": 1796052999.219573,
+                "stop": 1796052999.363399,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py",
+                "trace": "def test_exact_name_wins_over_a_conflicting_alias():\n        @click.group()\n        def cli():\n            \"\"\"CLI where an alias collides with another command's name.\"\"\"\n    \n        @cli.command(\"revert\")\n        def revert():\n            click.echo(\"reverted\")\n    \n>       @cli.command(\"status\", aliases=[\"revert\", \"st\"])\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/test_feature_aliases.py:108: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nf = <function test_exact_name_wins_over_a_conflicting_alias.<locals>.status at 0x7c8a3226a480>\n\n    def decorator(f: _AnyCallable) -> CmdType:\n        if isinstance(f, Command):\n            raise TypeError(\"Attempted to convert a callback into a command twice.\")\n    \n        attr_params = attrs.pop(\"params\", None)\n        params = attr_params if attr_params is not None else []\n    \n        try:\n            decorator_params = f.__click_params__  # type: ignore\n        except AttributeError:\n            pass\n        else:\n            del f.__click_params__  # type: ignore\n            params.extend(reversed(decorator_params))\n    \n        if attrs.get(\"help\") is None:\n            attrs[\"help\"] = f.__doc__\n    \n        if t.TYPE_CHECKING:\n            assert cls is not None\n            assert not callable(name)\n    \n        if name is not None:\n            cmd_name = name\n        else:\n            cmd_name = f.__name__.lower().replace(\"_\", \"-\")\n            cmd_left, sep, suffix = cmd_name.rpartition(\"-\")\n    \n            if sep and suffix in {\"command\", \"cmd\", \"group\", \"grp\"}:\n                cmd_name = cmd_left\n    \n>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: Command.__init__() got an unexpected keyword argument 'aliases'\n\nsrc/click/decorators.py:248: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_aliases_are_exposed_as_a_tuple_attribute",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.002040368000507442,
+                "start": 1796052999.36438,
+                "stop": 1796052999.4532132,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py",
+                "trace": "def test_aliases_are_exposed_as_a_tuple_attribute():\n>       cli = build_cli()\n              ^^^^^^^^^^^\n\ntests/test_feature_aliases.py:124: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntests/test_feature_aliases.py:19: in build_cli\n    @cli.command(\"revert\", aliases=[\"rb\", \"undo\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nf = <function build_cli.<locals>.revert at 0x7c8a3226a7a0>\n\n    def decorator(f: _AnyCallable) -> CmdType:\n        if isinstance(f, Command):\n            raise TypeError(\"Attempted to convert a callback into a command twice.\")\n    \n        attr_params = attrs.pop(\"params\", None)\n        params = attr_params if attr_params is not None else []\n    \n        try:\n            decorator_params = f.__click_params__  # type: ignore\n        except AttributeError:\n            pass\n        else:\n            del f.__click_params__  # type: ignore\n            params.extend(reversed(decorator_params))\n    \n        if attrs.get(\"help\") is None:\n            attrs[\"help\"] = f.__doc__\n    \n        if t.TYPE_CHECKING:\n            assert cls is not None\n            assert not callable(name)\n    \n        if name is not None:\n            cmd_name = name\n        else:\n            cmd_name = f.__name__.lower().replace(\"_\", \"-\")\n            cmd_left, sep, suffix = cmd_name.rpartition(\"-\")\n    \n            if sep and suffix in {\"command\", \"cmd\", \"group\", \"grp\"}:\n                cmd_name = cmd_left\n    \n>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: Command.__init__() got an unexpected keyword argument 'aliases'\n\nsrc/click/decorators.py:248: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_list_commands_excludes_aliases",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0009854499999164545,
+                "start": 1796052999.4535952,
+                "stop": 1796052999.5416915,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py",
+                "trace": "def test_list_commands_excludes_aliases():\n>       cli = build_cli()\n              ^^^^^^^^^^^\n\ntests/test_feature_aliases.py:130: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntests/test_feature_aliases.py:19: in build_cli\n    @cli.command(\"revert\", aliases=[\"rb\", \"undo\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nf = <function build_cli.<locals>.revert at 0x7c8a3226aca0>\n\n    def decorator(f: _AnyCallable) -> CmdType:\n        if isinstance(f, Command):\n            raise TypeError(\"Attempted to convert a callback into a command twice.\")\n    \n        attr_params = attrs.pop(\"params\", None)\n        params = attr_params if attr_params is not None else []\n    \n        try:\n            decorator_params = f.__click_params__  # type: ignore\n        except AttributeError:\n            pass\n        else:\n            del f.__click_params__  # type: ignore\n            params.extend(reversed(decorator_params))\n    \n        if attrs.get(\"help\") is None:\n            attrs[\"help\"] = f.__doc__\n    \n        if t.TYPE_CHECKING:\n            assert cls is not None\n            assert not callable(name)\n    \n        if name is not None:\n            cmd_name = name\n        else:\n            cmd_name = f.__name__.lower().replace(\"_\", \"-\")\n            cmd_left, sep, suffix = cmd_name.rpartition(\"-\")\n    \n            if sep and suffix in {\"command\", \"cmd\", \"group\", \"grp\"}:\n                cmd_name = cmd_left\n    \n>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: Command.__init__() got an unexpected keyword argument 'aliases'\n\nsrc/click/decorators.py:248: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_help_lists_canonical_names_only",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0008719299999029317,
+                "start": 1796052999.5420063,
+                "stop": 1796052999.6230037,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py",
+                "trace": "def test_help_lists_canonical_names_only():\n>       result = CliRunner().invoke(build_cli(), [\"--help\"])\n                                    ^^^^^^^^^^^\n\ntests/test_feature_aliases.py:140: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntests/test_feature_aliases.py:19: in build_cli\n    @cli.command(\"revert\", aliases=[\"rb\", \"undo\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nf = <function build_cli.<locals>.revert at 0x7c8a3226a3e0>\n\n    def decorator(f: _AnyCallable) -> CmdType:\n        if isinstance(f, Command):\n            raise TypeError(\"Attempted to convert a callback into a command twice.\")\n    \n        attr_params = attrs.pop(\"params\", None)\n        params = attr_params if attr_params is not None else []\n    \n        try:\n            decorator_params = f.__click_params__  # type: ignore\n        except AttributeError:\n            pass\n        else:\n            del f.__click_params__  # type: ignore\n            params.extend(reversed(decorator_params))\n    \n        if attrs.get(\"help\") is None:\n            attrs[\"help\"] = f.__doc__\n    \n        if t.TYPE_CHECKING:\n            assert cls is not None\n            assert not callable(name)\n    \n        if name is not None:\n            cmd_name = name\n        else:\n            cmd_name = f.__name__.lower().replace(\"_\", \"-\")\n            cmd_left, sep, suffix = cmd_name.rpartition(\"-\")\n    \n            if sep and suffix in {\"command\", \"cmd\", \"group\", \"grp\"}:\n                cmd_name = cmd_left\n    \n>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: Command.__init__() got an unexpected keyword argument 'aliases'\n\nsrc/click/decorators.py:248: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_unknown_name_still_reports_no_such_command",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0012080269998477888,
+                "start": 1796052999.6236715,
+                "stop": 1796052999.7095525,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py",
+                "trace": "def test_unknown_name_still_reports_no_such_command():\n>       result = CliRunner().invoke(build_cli(), [\"does-not-exist\"])\n                                    ^^^^^^^^^^^\n\ntests/test_feature_aliases.py:148: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \ntests/test_feature_aliases.py:19: in build_cli\n    @cli.command(\"revert\", aliases=[\"rb\", \"undo\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1853: in decorator\n    cmd: Command = command(*args, **kwargs)(f)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nf = <function build_cli.<locals>.revert at 0x7c8a322691c0>\n\n    def decorator(f: _AnyCallable) -> CmdType:\n        if isinstance(f, Command):\n            raise TypeError(\"Attempted to convert a callback into a command twice.\")\n    \n        attr_params = attrs.pop(\"params\", None)\n        params = attr_params if attr_params is not None else []\n    \n        try:\n            decorator_params = f.__click_params__  # type: ignore\n        except AttributeError:\n            pass\n        else:\n            del f.__click_params__  # type: ignore\n            params.extend(reversed(decorator_params))\n    \n        if attrs.get(\"help\") is None:\n            attrs[\"help\"] = f.__doc__\n    \n        if t.TYPE_CHECKING:\n            assert cls is not None\n            assert not callable(name)\n    \n        if name is not None:\n            cmd_name = name\n        else:\n            cmd_name = f.__name__.lower().replace(\"_\", \"-\")\n            cmd_left, sep, suffix = cmd_name.rpartition(\"-\")\n    \n            if sep and suffix in {\"command\", \"cmd\", \"group\", \"grp\"}:\n                cmd_name = cmd_left\n    \n>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: Command.__init__() got an unexpected keyword argument 'aliases'\n\nsrc/click/decorators.py:248: TypeError",
+                "message": "The test failed in the call phase"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_direct_command_construction_supports_aliases",
+                "status": "failed",
+                "raw_status": "call_failed",
+                "duration": 0.0007528370001637086,
+                "start": 1796052999.7101018,
+                "stop": 1796052999.719187,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py",
+                "trace": "def test_direct_command_construction_supports_aliases():\n        def deploy():\n            click.echo(\"deployed\")\n    \n        cli = click.Group(\"cli\")\n>       cli.add_command(click.Command(\"deploy\", callback=deploy, aliases=[\"d\"]))\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: Command.__init__() got an unexpected keyword argument 'aliases'\n\ntests/test_feature_aliases.py:158: TypeError",
+                "message": "The test failed in the call phase"
+            }
+        ]
+    }
+}

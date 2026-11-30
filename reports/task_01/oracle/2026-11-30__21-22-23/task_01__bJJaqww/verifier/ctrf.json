@@ -1,0 +1,119 @@
+{
+    "results": {
+        "tool": {
+            "name": "pytest",
+            "version": "8.4.1"
+        },
+        "summary": {
+            "tests": 11,
+            "passed": 11,
+            "failed": 0,
+            "skipped": 0,
+            "pending": 0,
+            "other": 0,
+            "start": 1796053976.3454187,
+            "stop": 1796053976.4321978
+        },
+        "tests": [
+            {
+                "name": "tests/test_feature_aliases.py::test_alias_invokes_the_command",
+                "status": "passed",
+                "duration": 0.0025573210004949942,
+                "start": 1796053976.4039671,
+                "stop": 1796053976.4070013,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_second_alias_invokes_the_command",
+                "status": "passed",
+                "duration": 0.0017218550001416588,
+                "start": 1796053976.4075482,
+                "stop": 1796053976.4095712,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_canonical_name_still_invokes_the_command",
+                "status": "passed",
+                "duration": 0.001963680999324424,
+                "start": 1796053976.4099271,
+                "stop": 1796053976.412196,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_alias_passes_options_and_arguments_through",
+                "status": "passed",
+                "duration": 0.002238075000605022,
+                "start": 1796053976.4125724,
+                "stop": 1796053976.4151838,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_aliases_work_at_any_nesting_depth",
+                "status": "passed",
+                "duration": 0.0028563999994730693,
+                "start": 1796053976.4155324,
+                "stop": 1796053976.418709,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_exact_name_wins_over_a_conflicting_alias",
+                "status": "passed",
+                "duration": 0.0016255659993476002,
+                "start": 1796053976.4190652,
+                "stop": 1796053976.4209313,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_aliases_are_exposed_as_a_tuple_attribute",
+                "status": "passed",
+                "duration": 0.00054836500021338,
+                "start": 1796053976.4212458,
+                "stop": 1796053976.4219978,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_list_commands_excludes_aliases",
+                "status": "passed",
+                "duration": 0.0005644130005748593,
+                "start": 1796053976.4222806,
+                "stop": 1796053976.4230425,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_help_lists_canonical_names_only",
+                "status": "passed",
+                "duration": 0.00453521899999032,
+                "start": 1796053976.4232888,
+                "stop": 1796053976.4280686,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_unknown_name_still_reports_no_such_command",
+                "status": "passed",
+                "duration": 0.0014613459998145117,
+                "start": 1796053976.4284205,
+                "stop": 1796053976.430145,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py"
+            },
+            {
+                "name": "tests/test_feature_aliases.py::test_direct_command_construction_supports_aliases",
+                "status": "passed",
+                "duration": 0.001176449998638418,
+                "start": 1796053976.4305065,
+                "stop": 1796053976.4319086,
+                "retries": 0,
+                "file_path": "tests/test_feature_aliases.py"
+            }
+        ]
+    }
+}

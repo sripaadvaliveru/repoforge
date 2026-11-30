@@ -1,0 +1,9 @@
+# RepoForge AI factory dependencies
+#
+# Harbor 0.25.x is mandatory for the Innodata AI Hackathon (Track 1).
+# It requires Python >= 3.12, which is why the project venv (.venv) is
+# created with Python 3.12 via `uv venv --python 3.12 .venv`.
+harbor==0.25.*
+
+# LLM integration (Phase 2 onward) uses the OpenAI-compatible Chat
+# Completions API through a provider-neutral adapter; no SDK required.

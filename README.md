@@ -1,0 +1,110 @@
+# RepoForge AI — Autonomous Software Engineering Task Factory
+
+Python pipeline that turns one pinned open-source repository into validated Harbor 0.25.x
+feature-development tasks (Innodata AI Hackathon, Track 1).
+
+**Current status — Phase 0 + Phase 1 complete:** the foundation is frozen and one manually
+built task passes the full NOP/Oracle validation matrix. The factory automation
+(analyzer → discovery → generation → packaging) is Phase 2 onward.
+
+## Repository and base commit (frozen)
+
+| Field | Value |
+| --- | --- |
+| Target repository | `pallets/click` (one of the three permitted repos) |
+| Base commit | `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` |
+| Release tag | `8.5.1` |
+| Language / runner | Python / pytest |
+| Baseline | host: `2350 passed, 108 skipped, 1 xfailed` · task image: `2434 passed, 24 skipped, 1 xfailed` |
+| Harbor | `0.25.0` (mandatory `0.25.*`) |
+| Factory language | Python 3.12 |
+
+Every generated task must start from that exact commit.
+
+## Prerequisites
+
+- Docker Desktop running (`docker info` succeeds)
+- `git`
+- [uv](https://docs.astral.sh/uv/) (or any Python 3.12 interpreter)
+- Model API key only from Phase 2 onward (see `.env.example`)
+
+## Setup
+
+```powershell
+uv venv --python 3.12 .venv
+uv pip install --python .venv\Scripts\python.exe -r requirements.txt   # harbor==0.25.*
+.venv\Scripts\harbor.exe --version                                     # 0.25.0
+
+# target repository + baseline
+git clone https://github.com/pallets/click.git vendor/click
+git -C vendor\click checkout 8.5.1
+git -C vendor\click rev-parse HEAD          # cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+uv venv --python 3.11 vendor\.click-venv
+uv pip install --python vendor\.click-venv\Scripts\python.exe -e vendor/click pytest==8.4.1 pytest-json-ctrf==0.3.5
+Set-Location vendor\click; python -m pytest -q; Set-Location ..\..
+```
+
+On Windows set `PYTHONIOENCODING=utf-8` before running the Harbor CLI (see
+`reports/failure_cases.md`).
+
+## Validating the sample task
+
+```powershell
+$env:PYTHONIOENCODING="utf-8"
+.venv\Scripts\harbor.exe run -p generated_tasks\task_01 -a nop     -k 1 -o reports\task_01\nop     --no-delete -y
+.venv\Scripts\harbor.exe run -p generated_tasks\task_01 -a oracle  -k 1 -o reports\task_01\oracle  --no-delete -y
+```
+
+Expected and observed (2026-11-30):
+
+| Run | Feature tests | Regression tests | Reward |
+| --- | --- | --- | --- |
+| `nop` | 11 failed (as required) | 2434 passed, 24 skipped, 1 xfailed | **0.0** |
+| `oracle` | 11 passed | 2434 passed, 24 skipped, 1 xfailed | **1.0** |
+
+Evidence: `reports/validation_summary.json`, `reports/task_01/<nop|oracle>/<timestamp>/`.
+Failures found and fixed along the way: `reports/failure_cases.md`.
+
+Task package contract: `tests/fail_to_pass.json` (11 feature tests),
+`tests/pass_to_pass.json` (2459 baseline tests), `tests/test.sh` (reward = 1 only when
+both suites pass).
+
+## Layout
+
+```
+src/repoforge/        config and (from Phase 2) pipeline modules
+generated_tasks/      Harbor task packages (task_01 = golden sample)
+  task_01/
+    instruction.md    the only file the evaluated agent sees
+    task.toml         metadata incl. base_commit (schema_version 1.4)
+    environment/      Dockerfile: Click at the base commit
+    solution/         solve.sh + subcommand_aliases.patch (oracle)
+    tests/            test.sh, feature tests, fail_to_pass.json, pass_to_pass.json
+data/                 repository_baseline.json
+docs/                 harbor_task_template_notes.md, harbor_task_schema.json
+reports/              baseline + container logs, validation summaries, failure cases
+vendor/               local clones/venvs (git-ignored)
+```
+
+## Verified Harbor facts (do not re-derive)
+
+Read `docs/harbor_task_template_notes.md` before touching packaging. Key points:
+
+- `harbor task schema` output is checked in as `docs/harbor_task_schema.json`;
+  `[task].authors` are objects, `[metadata]` is free-form.
+- `environment_mode = "separate"` builds a **fresh** container and transfers only
+  `artifacts` — the agent's edits would never reach the verifier, so code-editing tasks
+  must use `"shared"` (one advisory lint finding, documented).
+- `nop` does nothing; `oracle` runs `solution/solve.sh`; the verifier runs `tests/test.sh`
+  and reads `/logs/verifier/reward.txt`.
+
+## Roadmap
+
+1. ✅ Phase 0 — foundation: tooling, pinned commit, baseline evidence
+2. ✅ Phase 1 — one manual Harbor task, NOP 0.0 / Oracle 1.0
+3. ⬜ Phase 2 — schemas, provider-neutral LLM client (OpenAI-compatible), CLI
+4. ⬜ Phase 3 — repository analyzer (git/AST/tests/docs → knowledge base)
+5. ⬜ Phase 4 — feature discovery, novelty and diversity checks (→ 5 approved specs)
+6. ⬜ Phase 5 — instruction/solution/test generation + patch validation
+7. ⬜ Phase 6 — Harbor package builder + automated NOP/Oracle for 5 tasks
+8. ⬜ Phase 7 — quality scoring, mutation testing, metrics, submission docs

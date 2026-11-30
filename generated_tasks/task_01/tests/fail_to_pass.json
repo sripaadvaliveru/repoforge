@@ -1,0 +1,13 @@
+[
+  "tests/test_feature_aliases.py::test_alias_invokes_the_command",
+  "tests/test_feature_aliases.py::test_second_alias_invokes_the_command",
+  "tests/test_feature_aliases.py::test_canonical_name_still_invokes_the_command",
+  "tests/test_feature_aliases.py::test_alias_passes_options_and_arguments_through",
+  "tests/test_feature_aliases.py::test_aliases_work_at_any_nesting_depth",
+  "tests/test_feature_aliases.py::test_exact_name_wins_over_a_conflicting_alias",
+  "tests/test_feature_aliases.py::test_aliases_are_exposed_as_a_tuple_attribute",
+  "tests/test_feature_aliases.py::test_list_commands_excludes_aliases",
+  "tests/test_feature_aliases.py::test_help_lists_canonical_names_only",
+  "tests/test_feature_aliases.py::test_unknown_name_still_reports_no_such_command",
+  "tests/test_feature_aliases.py::test_direct_command_construction_supports_aliases"
+]

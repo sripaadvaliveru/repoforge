@@ -1,4 +1,4 @@
-# Failure cases and fixes (Phase 0 + Phase 1)
+# Failure cases and fixes (Phases 0, 1 + 6)
 
 Every issue below was found by running the real tooling, not by inspection. Each one would
 have invalidated the submission if discovered at the end instead of now.
@@ -68,6 +68,19 @@ that asserted the wrong command won, and a test constructing `click.Command(...)
 a callback (nothing to print). Fixed in `tests/test_feature_aliases.py` before the
 manifests were generated; the corrected file was then re-verified to fail 11/11 on base
 and pass 11/11 with the reference patch.
+
+## 7. CRLF patch on the LF image (`git apply` fails in solve.sh)
+
+The Phase 6 end-to-end smoke scored Oracle 0.0: `git apply` reported
+`patch does not apply` even though the same diff applied on the host. Cause:
+the patch file had been written with Python's default Windows text mode
+(CRLF line endings), while the Linux task image checks the repository out as
+LF (`core.autocrlf=true` on the factory host converts the *worktree*, but a
+patch file's raw bytes are compared as-is inside the image). The factory
+already writes every task file with `newline="\n"` (`generator._write`,
+`package_builder._write`), git-produced diffs (`git diff --output=`) are LF
+by construction, and `strip_code_fences` now normalizes CRLF to LF for model
+output. Lesson: task files must be byte-LF regardless of the host OS.
 
 ## Resource notes
 

@@ -1,0 +1,41 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "{{TASK_NAME}}"
+version = "1.0.0"
+description = "{{DESCRIPTION}}"
+authors = [{ name = "RepoForge AI" }]
+keywords = [{{KEYWORDS}}]
+
+[metadata]
+repository = "{{REPOSITORY}}"
+repository_url = "{{REPOSITORY_URL}}"
+base_commit = "{{BASE_COMMIT}}"
+base_commit_tag = "{{REPO_TAG}}"
+language = "{{LANGUAGE}}"
+test_runner = "{{TEST_RUNNER}}"
+license = "{{LICENSE}}"
+hackathon = "{{HACKATHON}}"
+generator = "{{GENERATOR}}"
+feature_test_file = "{{FEATURE_TEST_FILE}}"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

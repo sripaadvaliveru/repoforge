@@ -1,0 +1,11 @@
+#!/bin/bash
+# Reference solution for {{TASK_NAME}}.
+set -euo pipefail
+
+cd /app
+
+git apply --check /solution/{{PATCH_FILE}}
+git apply /solution/{{PATCH_FILE}}
+
+echo "applied solution patch:"
+git status --porcelain

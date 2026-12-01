@@ -1,0 +1,50 @@
+# {{TASK_NAME}}
+
+{{TITLE}}
+
+| Field | Value |
+| --- | --- |
+| Repository | {{REPOSITORY}} |
+| Base commit | `{{BASE_COMMIT}}` (tag `{{REPO_TAG}}`) |
+| Language / runner | {{LANGUAGE}} / {{TEST_RUNNER}} |
+| Harbor | 0.25.x (`schema_version = "1.4"`) |
+| Verifier mode | `shared` (tests must run against the code the agent modified) |
+
+## Files
+
+```
+{{TASK_ID}}/
+├── instruction.md          # only file visible to the evaluated coding agent
+├── task.toml               # metadata incl. base_commit
+├── environment/Dockerfile  # builds {{REPOSITORY}} at the base commit
+├── solution/
+│   ├── solve.sh            # applies the reference implementation (oracle)
+│   └── {{PATCH_FILE}}
+└── tests/
+    ├── test.sh                     # verifier entry point, writes reward.txt
+    ├── {{FEATURE_BASENAME}}        # new feature tests (fail_to_pass)
+    ├── fail_to_pass.json           # {{F2P_COUNT}} feature test node ids
+    └── pass_to_pass.json           # {{P2P_COUNT}} pre-existing regression node ids
+```
+
+## Validation contract
+
+`tests/test.sh` runs two suites and writes a single reward:
+
+1. `fail_to_pass.json` - the {{F2P_COUNT}} feature tests. They fail on the untouched
+   base commit and pass only with the reference implementation.
+2. `pass_to_pass.json` - the {{P2P_COUNT}} pre-existing tests collected from the
+   baseline checkout inside the task image.
+
+Reward `1.0` requires **both** runs to exit 0; otherwise the reward is `0.0`.
+
+Expected results:
+
+```bash
+harbor run -p {{TASK_ID}} -a nop    -k 1 -o <out_dir> --no-delete -y   # {{NOP_REWARD}}
+harbor run -p {{TASK_ID}} -a oracle -k 1 -o <out_dir> --no-delete -y   # {{ORACLE_REWARD}}
+```
+
+Logs land in `/logs/verifier/` inside the environment and are copied back into
+the job directory: `feature_tests.log`, `regression_tests.log`, `ctrf.json`,
+`reward.txt`.

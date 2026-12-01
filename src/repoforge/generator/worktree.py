@@ -59,6 +59,7 @@ def run_cmd(
     *,
     cwd: Path | None = None,
     timeout: int = 1800,
+    input: str | None = None,
 ) -> subprocess.CompletedProcess:
     return subprocess.run(
         cmd,
@@ -68,6 +69,7 @@ def run_cmd(
         encoding="utf-8",
         errors="replace",
         timeout=timeout,
+        input=input,
     )
 
 

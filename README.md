@@ -3,12 +3,13 @@
 Python pipeline that turns one pinned open-source repository into validated Harbor 0.25.x
 feature-development tasks (Innodata AI Hackathon, Track 1).
 
-**Current status — Phases 0–5 built:** foundation frozen, the reference task
+**Current status — Phases 0–6 built:** foundation frozen, the reference task
 passes the full NOP/Oracle matrix, and the factory core, repository analyzer,
-feature discovery and task generator are implemented with 79 unit tests
-(including real git-worktree + pytest validation gates). Discovery's live run
-awaits API credits; then human approval of five features, packaging and
-validation (Phases 6–7).
+feature discovery, task generator and Harbor packager/validator are
+implemented with 100 unit tests (git-worktree gates, in-image manifest
+collection, and an end-to-end NOP 0.0 / Oracle 1.0 smoke through real Harbor).
+Discovery's live run awaits API credits; then human approval of five features,
+generation and validation of the final task set, and the Phase 7 report.
 
 ## Repository and base commit (frozen)
 
@@ -98,7 +99,7 @@ again), so no run can silently reuse outdated artifacts. Stage modules are
 imported lazily — until their phase lands the CLI says so (exit 2) instead of
 pretending to succeed. `python -m repoforge ...` works too.
 
-The factory's own tests: `python -m pytest` (79 tests).
+The factory's own tests: `python -m pytest` (100 tests).
 
 ## Layout
 
@@ -144,5 +145,6 @@ Read `docs/harbor_task_template_notes.md` before touching packaging. Key points:
    then human approval of five features
 6. ⏳ Phase 5 — generator built + tested (self-healing patch validation);
    live run follows discovery
-7. ⬜ Phase 6 — Harbor package builder + automated NOP/Oracle for 5 tasks
+7. ⏳ Phase 6 — Harbor packager/validator built + proven end-to-end
+   (NOP 0.0 / Oracle 1.0 on a synthetic probe task); runs on generated tasks
 8. ⬜ Phase 7 — quality scoring, mutation testing, metrics, submission docs

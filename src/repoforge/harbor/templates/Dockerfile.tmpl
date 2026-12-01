@@ -1,0 +1,20 @@
+FROM python:{{PYTHON_IMAGE_TAG}}-slim
+
+# git checks out the exact base commit and applies the oracle patch; less is
+# required by tests that shell out to a pager (they fail, not skip, without it).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends {{APT_PACKAGES}} \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# The target repository pinned to the recorded base commit: the checkout must
+# be byte-identical to the factory baseline (no drift, no local changes).
+RUN git clone {{REPOSITORY_URL}} . \
+    && git checkout {{BASE_COMMIT}} \
+    && git rev-parse HEAD \
+    && test -z "$(git status --porcelain)"
+
+# Test tooling matches the versions verified by the factory baseline.
+RUN pip install --no-cache-dir {{PIP_PACKAGES}} \
+    && pip install --no-cache-dir -e .

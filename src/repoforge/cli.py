@@ -350,6 +350,14 @@ def build_parser() -> argparse.ArgumentParser:
                 help="comma-separated candidate ids to approve (must equal NUM_TASKS); "
                 "without it the command lists the pool and exits",
             )
+        if command == "validate":
+            p.add_argument(
+                "--only",
+                metavar="IDS",
+                default="",
+                help="comma-separated task ids to (re)validate; the stage only "
+                "advances once every task in the task set has a passing report",
+            )
         p.set_defaults(
             func=lambda ns, c=command, r=required, pr=produces, ph=phase, m=module: _dispatch_pipeline(
                 ns, c, r, pr, ph, m

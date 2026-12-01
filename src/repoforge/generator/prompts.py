@@ -68,8 +68,10 @@ def _existing_test_excerpt(root: Path, kb: RepoAnalysis) -> str:
 def strip_code_fences(text: str) -> str:
     """Drop ``` fences the model may add despite instructions.
 
-    Always returns content ending in exactly one newline (safe for patches).
+    Always returns LF-only content ending in exactly one newline: task files
+    must be byte-LF (Linux image), even though the factory runs on Windows.
     """
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     stripped = text.strip()
     if not stripped.startswith("```"):
         return stripped + "\n"

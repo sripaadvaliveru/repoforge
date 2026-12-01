@@ -127,7 +127,13 @@ class Settings:
     num_candidates: int
     num_tasks: int
     diversity_threshold: float
+    generation_max_attempts: int
+    validation_max_age_min: int
     harbor_run_args: str
+
+    # Container packaging inputs (what the task image needs beyond the repo)
+    apt_packages: str
+    pip_packages: str
     expected_nop_reward: float
     expected_oracle_reward: float
 
@@ -196,7 +202,11 @@ def load_settings() -> Settings:
         num_candidates=_int_setting("NUM_CANDIDATES", 15),
         num_tasks=_int_setting("NUM_TASKS", 5),
         diversity_threshold=_float_setting("DIVERSITY_THRESHOLD", 0.6),
+        generation_max_attempts=_int_setting("GENERATION_MAX_ATTEMPTS", 4),
+        validation_max_age_min=_int_setting("VALIDATION_MAX_AGE_MIN", 120),
         harbor_run_args=optional("HARBOR_RUN_ARGS", "-k 1 --no-delete -y"),
+        apt_packages=optional("APT_PACKAGES", "git"),
+        pip_packages=optional("PIP_PACKAGES", "pytest"),
         expected_nop_reward=_float_setting("NOP_REWARD", 0.0),
         expected_oracle_reward=_float_setting("ORACLE_REWARD", 1.0),
         llm_api_key=optional("OPENAI_API_KEY"),

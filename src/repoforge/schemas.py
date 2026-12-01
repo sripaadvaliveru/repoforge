@@ -79,6 +79,8 @@ class ModuleInfo(BaseModel):
 
 
 class TestInventory(BaseModel):
+    __test__ = False  # pytest must not try to collect this model as a test class
+
     files: list[str] = Field(default_factory=list)
     total_tests: int = 0
     command: str = ""

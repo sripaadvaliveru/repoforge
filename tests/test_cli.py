@@ -47,16 +47,17 @@ def test_analyze_produces_the_knowledge_base(capsys, tmp_path):
 
 
 def test_unimplemented_stage_is_reported_honestly(capsys, tmp_path):
-    # Advance past analyze so the gate passes and the missing Phase 4 module
-    # is what the CLI reports.
+    # Advance past the human review gate so the gate passes and the missing
+    # Phase 5 module is what the CLI reports.
     state_file = tmp_path / "state.json"
     machine = StateMachine(state_file)
-    machine.advance(Stage.ANALYZED)
+    for stage in (Stage.ANALYZED, Stage.DISCOVERED, Stage.REVIEWED):
+        machine.advance(stage)
 
-    rc = main(["--state-file", str(state_file), "discover"])
+    rc = main(["--state-file", str(state_file), "generate"])
 
     assert rc == 2  # distinct from validation failures (1)
-    assert "Phase 4" in capsys.readouterr().out
+    assert "Phase 5" in capsys.readouterr().out
 
 
 def test_doctor_runs_and_returns_a_verdict(capsys):

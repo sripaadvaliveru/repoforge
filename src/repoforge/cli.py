@@ -16,9 +16,10 @@ Stage-producing modules are imported lazily: until their phase lands, the CLI
 reports which phase implements them instead of pretending to succeed.
 
 Contract for stage modules: expose a function named after the command with
-signature ``fn(settings, state, options) -> dict[str, str]`` returning artifact
-paths (``options`` is the argparse namespace, for flags like ``--approve``);
-the CLI advances the stage machine on success.
+signature ``fn(settings, state, options) -> dict[str, str] | None``:
+returning artifact paths advances the stage machine; returning ``None`` is a
+deliberate no-op (e.g. ``review`` listing the pool without approving), so a
+human gate can never be skipped by accident.
 """
 
 from __future__ import annotations
@@ -272,10 +273,14 @@ def _dispatch(
         return 2
 
     try:
-        artifacts = handler(settings, state, options) or {}
+        artifacts = handler(settings, state, options)
     except Exception as e:  # noqa: BLE001 - surface stage failures to the CLI
         print(f"error: {command} failed: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
+
+    if artifacts is None:
+        print(f"[info] {command}: no stage change (action required before advancing)")
+        return 0
 
     state.advance(produces, artifacts=artifacts, note=f"{command}")
     print(f"[ok] {command} -> stage '{produces.value}'")

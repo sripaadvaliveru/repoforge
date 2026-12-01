@@ -24,6 +24,18 @@ from repoforge.config import LOGS_DIR, Settings, load_settings
 
 RETRYABLE_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
 
+# A quota/billing failure never heals on retry - fail fast and tell the user.
+_QUOTA_MARKERS = (
+    "credit_balance_exhausted",
+    "insufficient_quota",
+    "exceeded your current quota",
+)
+
+
+def _is_quota_error(body: str) -> bool:
+    lowered = body.lower()
+    return any(marker in lowered for marker in _QUOTA_MARKERS)
+
 
 class LLMError(RuntimeError):
     """The model could not be reached or returned unusable output."""
@@ -116,6 +128,13 @@ class LLMClient:
             if response.status_code != 200:
                 last_error = f"HTTP {response.status_code}: {response.text[:400]}"
                 self._log(purpose, model, 0, 0, started, attempt, ok=False, error=last_error)
+                quota = _is_quota_error(response.text)
+                if quota:
+                    raise LLMError(
+                        "LLM quota exhausted - add credits or change "
+                        "OPENAI_BASE_URL/OPENAI_API_KEY/MODEL_NAME in .env "
+                        f"({last_error[:200]})"
+                    )
                 if response.status_code in RETRYABLE_STATUS and attempt < attempts:
                     self._backoff(attempt, attempts)
                     continue

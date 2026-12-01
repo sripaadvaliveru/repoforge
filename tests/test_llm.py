@@ -64,6 +64,28 @@ def test_retryable_status_is_retried_with_backoff(tmp_path):
     assert [json.loads(l)["ok"] for l in lines] == [False, True]
 
 
+def test_quota_errors_fail_fast_without_retry(tmp_path):
+    sleeps: list[float] = []
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            429,
+            json={
+                "error": {
+                    "message": "You have no credits remaining.",
+                    "type": "insufficient_quota",
+                    "code": "credit_balance_exhausted",
+                }
+            },
+        )
+
+    with make_client(tmp_path, handler, sleep=sleeps.append) as client:
+        with pytest.raises(LLMError, match="quota exhausted"):
+            client.chat("quota", MESSAGES)
+
+    assert sleeps == []  # billing failures must not be retried
+
+
 def test_non_retryable_status_fails_immediately(tmp_path):
     def handler(_request: httpx.Request) -> httpx.Response:
         return httpx.Response(400, text="bad request")

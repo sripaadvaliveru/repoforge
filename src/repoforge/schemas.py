@@ -178,6 +178,8 @@ class CandidatePool(BaseModel):
     base_commit: str
     generated_at: datetime = Field(default_factory=utcnow)
     candidates: list[FeatureCandidate] = Field(default_factory=list)
+    diversity_threshold: float = 0.6
+    discovery_notes: list[str] = Field(default_factory=list)
 
     @field_validator("base_commit")
     @classmethod
@@ -185,6 +187,17 @@ class CandidatePool(BaseModel):
         if len(v) != 40:
             raise ValueError(f"base_commit must be a 40-char hash, got {v!r}")
         return v
+
+
+class ApprovedSpecs(BaseModel):
+    """Phase 4's human gate: exactly NUM_TASKS approved feature specifications."""
+
+    repository: str
+    base_commit: str
+    approved_at: datetime = Field(default_factory=utcnow)
+    approved_by: str = "human"
+    diversity_threshold: float = 0.6
+    specs: list[FeatureCandidate] = Field(default_factory=list)
 
 
 # --- Task generation (Phase 5 output) ---------------------------------------

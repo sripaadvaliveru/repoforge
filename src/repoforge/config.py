@@ -126,6 +126,7 @@ class Settings:
     # Factory tunables
     num_candidates: int
     num_tasks: int
+    diversity_threshold: float
     harbor_run_args: str
     expected_nop_reward: float
     expected_oracle_reward: float
@@ -194,6 +195,7 @@ def load_settings() -> Settings:
         baseline_venv=PROJECT_ROOT / optional("BASELINE_VENV", "vendor/.baseline-venv"),
         num_candidates=_int_setting("NUM_CANDIDATES", 15),
         num_tasks=_int_setting("NUM_TASKS", 5),
+        diversity_threshold=_float_setting("DIVERSITY_THRESHOLD", 0.6),
         harbor_run_args=optional("HARBOR_RUN_ARGS", "-k 1 --no-delete -y"),
         expected_nop_reward=_float_setting("NOP_REWARD", 0.0),
         expected_oracle_reward=_float_setting("ORACLE_REWARD", 1.0),

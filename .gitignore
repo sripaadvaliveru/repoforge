@@ -15,6 +15,11 @@ __pycache__/
 # Secrets
 .env
 
+# Pipeline runtime state + LLM telemetry (regenerated each run;
+# curated evidence is summarised into reports/)
+data/pipeline_state.json
+logs/
+
 # Harbor run scratch output (keep curated evidence under reports/)
 jobs/
 *.log.tmp

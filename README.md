@@ -70,10 +70,35 @@ Task package contract: `tests/fail_to_pass.json` (11 feature tests),
 `tests/pass_to_pass.json` (2459 baseline tests), `tests/test.sh` (reward = 1 only when
 both suites pass).
 
+## CLI
+
+```powershell
+repoforge doctor    # verify tools, .env, clone pin, baseline, LLM access
+repoforge status    # current pipeline stage, artifacts, next command
+repoforge analyze   # Phase 3  -> stage "analyzed"
+repoforge discover  # Phase 4  -> stage "discovered"
+repoforge review    # Phase 4  -> stage "reviewed"   (novelty/diversity + approval)
+repoforge generate  # Phase 5  -> stage "generated"
+repoforge validate  # Phase 6  -> stage "validated"  (NOP 0.0 / Oracle 1.0 gate)
+repoforge report    # Phase 7  -> stage "reported"
+repoforge run-all   # runs every pending stage in order, stops on first failure
+```
+
+State lives in `data/pipeline_state.json`: stages advance one step at a time,
+redoing an earlier stage marks everything after it stale (it must be produced
+again), so no run can silently reuse outdated artifacts. Stage modules are
+imported lazily — until their phase lands the CLI says so (exit 2) instead of
+pretending to succeed. `python -m repoforge ...` works too.
+
+The factory's own tests: `python -m pytest` (41 tests).
+
 ## Layout
 
 ```
-src/repoforge/        config and (from Phase 2) pipeline modules
+src/repoforge/        factory package: config, schemas, state machine,
+                      llm client, cli (analyzer/discovery/generator/harbor
+                      modules arrive with Phases 3-7)
+tests/                factory unit tests (config, schemas, state, llm, cli)
 generated_tasks/      Harbor task packages (task_01 = golden sample)
   task_01/
     instruction.md    the only file the evaluated agent sees
@@ -103,7 +128,7 @@ Read `docs/harbor_task_template_notes.md` before touching packaging. Key points:
 
 1. ✅ Phase 0 — foundation: tooling, pinned commit, baseline evidence
 2. ✅ Phase 1 — one manual Harbor task, NOP 0.0 / Oracle 1.0
-3. ⬜ Phase 2 — schemas, provider-neutral LLM client (OpenAI-compatible), CLI
+3. ✅ Phase 2 — factory core: schemas, stage machine, LLM client, CLI (+41 tests)
 4. ⬜ Phase 3 — repository analyzer (git/AST/tests/docs → knowledge base)
 5. ⬜ Phase 4 — feature discovery, novelty and diversity checks (→ 5 approved specs)
 6. ⬜ Phase 5 — instruction/solution/test generation + patch validation

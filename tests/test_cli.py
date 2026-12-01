@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from repoforge.cli import build_parser, main
+from repoforge.schemas import Stage
+from repoforge.state import StateMachine
 
 
 def test_version_flag(capsys):
@@ -23,18 +27,36 @@ def test_status_reports_created_stage_and_next_command(capsys, tmp_path):
     assert "next       : repoforge analyze" in out
 
 
-def test_stage_command_is_honest_about_missing_phase(capsys, tmp_path):
-    rc = main(["--state-file", str(tmp_path / "state.json"), "analyze"])
-
-    assert rc == 2  # distinct from validation failures (1)
-    assert "Phase 3" in capsys.readouterr().out
-
-
-def test_pipeline_command_gates_on_stage(capsys, tmp_path):
+def test_stage_command_gates_on_stage(capsys, tmp_path):
     rc = main(["--state-file", str(tmp_path / "state.json"), "discover"])
 
     assert rc == 1
     assert "analyze" in capsys.readouterr().err
+
+
+def test_analyze_produces_the_knowledge_base(capsys, tmp_path):
+    rc = main(["--state-file", str(tmp_path / "state.json"), "analyze"])
+
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "knowledge base:" in out
+    assert "stage 'analyzed'" in out
+    state = json.loads((tmp_path / "state.json").read_text(encoding="utf-8"))
+    assert state["stage"] == "analyzed"
+    assert "knowledge_base" in state["artifacts"]
+
+
+def test_unimplemented_stage_is_reported_honestly(capsys, tmp_path):
+    # Advance past analyze so the gate passes and the missing Phase 4 module
+    # is what the CLI reports.
+    state_file = tmp_path / "state.json"
+    machine = StateMachine(state_file)
+    machine.advance(Stage.ANALYZED)
+
+    rc = main(["--state-file", str(state_file), "discover"])
+
+    assert rc == 2  # distinct from validation failures (1)
+    assert "Phase 4" in capsys.readouterr().out
 
 
 def test_doctor_runs_and_returns_a_verdict(capsys):

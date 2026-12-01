@@ -15,8 +15,10 @@ run-all  Run every pending stage in order, stopping on first failure.
 Stage-producing modules are imported lazily: until their phase lands, the CLI
 reports which phase implements them instead of pretending to succeed.
 
-Contract for stage modules: expose ``run(settings, state) -> dict[str, str]``
-returning artifact paths; the CLI advances the stage machine on success.
+Contract for stage modules: expose a function named after the command with
+signature ``fn(settings, state, options) -> dict[str, str]`` returning artifact
+paths (``options`` is the argparse namespace, for flags like ``--approve``);
+the CLI advances the stage machine on success.
 """
 
 from __future__ import annotations
@@ -36,8 +38,8 @@ from repoforge.config import (
     HARBOR_ENV,
     HARBOR_REQUIRED_SPEC,
     PROJECT_ROOT,
-    VENDOR_DIR,
     Settings,
+    clone_dir,
     load_settings,
 )
 from repoforge.schemas import STAGE_COMMAND, STAGE_ORDER, Stage
@@ -93,8 +95,7 @@ def _harbor_exe() -> str | None:
 
 
 def _clone_path(settings: Settings) -> Path:
-    # Derived from configuration, never from a literal: vendor/<repo short name>
-    return VENDOR_DIR / settings.repo_name.rsplit("/", 1)[-1]
+    return clone_dir(settings)
 
 
 # --- doctor ------------------------------------------------------------------
@@ -250,6 +251,7 @@ def _dispatch(
     module: str,
     state: StateMachine,
     settings: Settings,
+    options: argparse.Namespace,
 ) -> int:
     try:
         state.require(required)
@@ -270,7 +272,7 @@ def _dispatch(
         return 2
 
     try:
-        artifacts = handler(settings, state) or {}
+        artifacts = handler(settings, state, options) or {}
     except Exception as e:  # noqa: BLE001 - surface stage failures to the CLI
         print(f"error: {command} failed: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
@@ -303,6 +305,7 @@ def cmd_run_all(args: argparse.Namespace) -> int:
             module=module,
             state=state,
             settings=settings,
+            options=args,
         )
         if rc != 0:
             print(f"[stop] run-all halted at '{command}' (exit {rc})")
@@ -334,6 +337,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     for command, required, produces, phase, module in PIPELINE_COMMANDS:
         p = sub.add_parser(command, help=f"{phase}: produce stage '{produces.value}'")
+        if command == "review":
+            p.add_argument(
+                "--approve",
+                metavar="IDS",
+                default="",
+                help="comma-separated candidate ids to approve (must equal NUM_TASKS); "
+                "without it the command lists the pool and exits",
+            )
         p.set_defaults(
             func=lambda ns, c=command, r=required, pr=produces, ph=phase, m=module: _dispatch_pipeline(
                 ns, c, r, pr, ph, m
@@ -364,6 +375,7 @@ def _dispatch_pipeline(
         module=module,
         state=state,
         settings=settings,
+        options=ns,
     )
 
 

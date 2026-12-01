@@ -86,6 +86,28 @@ class TestInventory(BaseModel):
     sample: list[str] = Field(default_factory=list)
 
 
+class GitInfo(BaseModel):
+    """Evidence that the clone really is the pinned, untouched base."""
+
+    commit: str
+    requested_commit: str = ""  # BASE_COMMIT from .env ("" when tag-resolved)
+    head_matches_pinned: bool = True
+    working_tree_clean: bool = True
+    remote_url: str = ""
+    tag: str = ""
+    notes: list[str] = Field(default_factory=list)
+
+
+class BaselineRef(BaseModel):
+    """Pointer to the Phase 0 baseline evidence (verified, not re-run)."""
+
+    status: str = ""
+    collected_test_count: int = 0
+    test_command: str = ""
+    recorded_at: str = ""
+    matches_pin: bool = True
+
+
 class RepoAnalysis(BaseModel):
     repository: str
     repository_url: str
@@ -97,6 +119,17 @@ class RepoAnalysis(BaseModel):
     modules: list[ModuleInfo] = Field(default_factory=list)
     test_inventory: TestInventory = Field(default_factory=TestInventory)
     existing_behaviors: list[str] = Field(default_factory=list)
+    # --- Phase 3 additions ---
+    git: GitInfo | None = None
+    baseline: BaselineRef | None = None
+    docs_outline: list[str] = Field(default_factory=list)
+    dependencies: list[str] = Field(default_factory=list)
+    # every top-level/class/method definition in the source tree; the Phase 4
+    # novelty checker probes against this instead of re-walking the tree
+    definitions: list[str] = Field(default_factory=list)
+    python_files: int = 0
+    lines_of_code: int = 0
+    notes: list[str] = Field(default_factory=list)
     generated_at: datetime = Field(default_factory=utcnow)
 
     @field_validator("commit")

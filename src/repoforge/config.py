@@ -167,6 +167,14 @@ class Settings:
         return bool(self.base_commit)
 
 
+def clone_dir(settings: "Settings") -> Path:
+    """Working clone path, derived from the configured repository name.
+
+    ``vendor/<repo short name>`` - structural layout, never a task literal.
+    """
+    return VENDOR_DIR / settings.repo_name.rsplit("/", 1)[-1]
+
+
 def load_settings() -> Settings:
     """Load and validate settings from the environment (.env)."""
     settings = Settings(

@@ -31,6 +31,7 @@ Every generated task must start from that exact commit.
 ## Setup
 
 ```powershell
+copy .env.example .env      # then fill in your API keys; .env is gitignored
 uv venv --python 3.12 .venv
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt   # harbor==0.25.*
 .venv\Scripts\harbor.exe --version                                     # 0.25.0

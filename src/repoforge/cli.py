@@ -358,6 +358,13 @@ def build_parser() -> argparse.ArgumentParser:
                 help="comma-separated task ids to (re)validate; the stage only "
                 "advances once every task in the task set has a passing report",
             )
+        if command == "report":
+            p.add_argument(
+                "--revalidate",
+                action="store_true",
+                help="force a fresh NOP/Oracle validation before scoring, even "
+                "if the summary is newer than VALIDATION_MAX_AGE_MIN",
+            )
         p.set_defaults(
             func=lambda ns, c=command, r=required, pr=produces, ph=phase, m=module: _dispatch_pipeline(
                 ns, c, r, pr, ph, m

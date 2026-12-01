@@ -47,17 +47,32 @@ def test_analyze_produces_the_knowledge_base(capsys, tmp_path):
 
 
 def test_unimplemented_stage_is_reported_honestly(capsys, tmp_path):
-    # Advance past validation so the gate passes and the missing Phase 7
-    # module is what the CLI reports.
+    # The dispatch contract itself: a stage whose module does not exist must
+    # be reported as not-yet-implemented (exit 2), never as success - even
+    # when every shipped phase is already implemented.
+    from argparse import Namespace
+
+    from repoforge.cli import _dispatch
+    from repoforge.config import load_settings
+
     state_file = tmp_path / "state.json"
     machine = StateMachine(state_file)
     for stage in (Stage.ANALYZED, Stage.DISCOVERED, Stage.REVIEWED, Stage.GENERATED, Stage.VALIDATED):
         machine.advance(stage)
 
-    rc = main(["--state-file", str(state_file), "report"])
+    rc = _dispatch(
+        "phantom",
+        required=Stage.VALIDATED,
+        produces=Stage.REPORTED,
+        phase="Phase 99",
+        module="repoforge.phantom_phase",
+        state=machine,
+        settings=load_settings(),
+        options=Namespace(),
+    )
 
     assert rc == 2  # distinct from validation failures (1)
-    assert "Phase 7" in capsys.readouterr().out
+    assert "Phase 99" in capsys.readouterr().out
 
 
 def test_doctor_runs_and_returns_a_verdict(capsys):

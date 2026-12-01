@@ -129,6 +129,7 @@ class Settings:
     diversity_threshold: float
     generation_max_attempts: int
     validation_max_age_min: int
+    mutation_max_per_task: int
     harbor_run_args: str
 
     # Container packaging inputs (what the task image needs beyond the repo)
@@ -204,6 +205,7 @@ def load_settings() -> Settings:
         diversity_threshold=_float_setting("DIVERSITY_THRESHOLD", 0.6),
         generation_max_attempts=_int_setting("GENERATION_MAX_ATTEMPTS", 4),
         validation_max_age_min=_int_setting("VALIDATION_MAX_AGE_MIN", 120),
+        mutation_max_per_task=_int_setting("MUTATION_MAX_PER_TASK", 40),
         harbor_run_args=optional("HARBOR_RUN_ARGS", "-k 1 --no-delete -y"),
         apt_packages=optional("APT_PACKAGES", "git"),
         pip_packages=optional("PIP_PACKAGES", "pytest"),

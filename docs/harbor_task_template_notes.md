@@ -5,7 +5,9 @@ These are the facts observed from the **installed** `harbor==0.25.0` package —
 guesswork about the task format; any future change must be re-verified the same way.
 
 Recorded: 2026-11-30 · Package: `harbor 0.25.0` (Python >= 3.12 required) · `harbor lint`
-run against `generated_tasks/task_01`.
+run against the sample task (now `reference_task/`, then `generated_tasks/task_01`).
+The `harbor init` call below is the historical one that produced it; factory output
+(`generated_tasks/task_01..05`) is built from templates instead of `harbor init`.
 
 ## 1. Scaffolding
 

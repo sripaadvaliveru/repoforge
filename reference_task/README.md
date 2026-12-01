@@ -1,4 +1,4 @@
-# repoforge/task_01
+# repoforge/sample_task_01
 
 Add alternative subcommand names (aliases) for `click` groups.
 
@@ -41,8 +41,8 @@ Reward `1.0` requires **both** runs to exit 0; otherwise the reward is `0.0`.
 Expected results:
 
 ```bash
-harbor run -p generated_tasks/task_01 -a nop    -k 1 -o <out_dir> --no-delete -y   # 0.0
-harbor run -p generated_tasks/task_01 -a oracle -k 1 -o <out_dir> --no-delete -y   # 1.0
+harbor run -p reference_task -a nop    -k 1 -o <out_dir> --no-delete -y   # 0.0
+harbor run -p reference_task -a oracle -k 1 -o <out_dir> --no-delete -y   # 1.0
 ```
 
 Logs land in `/logs/verifier/` inside the environment and are copied back into the job

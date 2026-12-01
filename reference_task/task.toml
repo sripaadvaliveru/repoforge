@@ -2,7 +2,7 @@ schema_version = "1.4"
 artifacts = []
 
 [task]
-name = "repoforge/task_01"
+name = "repoforge/sample_task_01"
 version = "1.0.0"
 description = "Add alternative subcommand names (aliases) for click groups"
 authors = [{ name = "RepoForge AI" }]

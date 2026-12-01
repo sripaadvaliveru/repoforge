@@ -1,5 +1,5 @@
 #!/bin/bash
-# Verifier for repoforge/task_01.
+# Verifier for repoforge/sample_task_01.
 #
 # Reward contract (Harbor NOP/Oracle matrix):
 #   1.0  every fail_to_pass feature test passes AND every pass_to_pass

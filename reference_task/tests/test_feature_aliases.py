@@ -1,6 +1,6 @@
 """Feature tests: alternative subcommand names (aliases) for click groups.
 
-RepoForge AI task_01. Every test in this file fails on the untouched
+RepoForge AI sample_task_01. Every test in this file fails on the untouched
 repository at the recorded base commit and passes with the reference
 implementation applied. Only public Click behaviour is exercised.
 """

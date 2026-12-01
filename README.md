@@ -3,9 +3,11 @@
 Python pipeline that turns one pinned open-source repository into validated Harbor 0.25.x
 feature-development tasks (Innodata AI Hackathon, Track 1).
 
-**Current status — Phase 0 + Phase 1 complete:** the foundation is frozen and one manually
-built task passes the full NOP/Oracle validation matrix. The factory automation
-(analyzer → discovery → generation → packaging) is Phase 2 onward.
+**Current status — Phases 0–4 built:** foundation frozen, the reference task
+passes the full NOP/Oracle matrix, and the factory core, repository analyzer and
+feature discovery are implemented with 68 unit tests. Discovery's live run is
+awaiting API credits; then human approval of five features, generation,
+packaging and validation (Phases 5–7).
 
 ## Repository and base commit (frozen)
 
@@ -26,7 +28,7 @@ Every generated task must start from that exact commit.
 - Docker Desktop running (`docker info` succeeds)
 - `git`
 - [uv](https://docs.astral.sh/uv/) (or any Python 3.12 interpreter)
-- Model API key only from Phase 2 onward (see `.env.example`)
+- Model API key (needed from Phase 4 discovery onward; see `.env.example`)
 
 ## Setup
 
@@ -34,7 +36,9 @@ Every generated task must start from that exact commit.
 copy .env.example .env      # then fill in your API keys; .env is gitignored
 uv venv --python 3.12 .venv
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt   # harbor==0.25.*
+uv pip install --python .venv\Scripts\python.exe -e .                  # repoforge CLI
 .venv\Scripts\harbor.exe --version                                     # 0.25.0
+.venv\Scripts\repoforge.exe doctor                                     # 10/10 checks
 
 # target repository + baseline
 git clone https://github.com/pallets/click.git vendor/click
@@ -48,12 +52,15 @@ Set-Location vendor\click; python -m pytest -q; Set-Location ..\..
 On Windows set `PYTHONIOENCODING=utf-8` before running the Harbor CLI (see
 `reports/failure_cases.md`).
 
-## Validating the sample task
+## Validating the reference task
+
+`reference_task/` is the hand-built Phase 1 sample (formerly
+`generated_tasks/task_01`; that name now belongs to factory output).
 
 ```powershell
 $env:PYTHONIOENCODING="utf-8"
-.venv\Scripts\harbor.exe run -p generated_tasks\task_01 -a nop     -k 1 -o reports\task_01\nop     --no-delete -y
-.venv\Scripts\harbor.exe run -p generated_tasks\task_01 -a oracle  -k 1 -o reports\task_01\oracle  --no-delete -y
+.venv\Scripts\harbor.exe run -p reference_task -a nop     -k 1 -o reports\task_01\nop     --no-delete -y
+.venv\Scripts\harbor.exe run -p reference_task -a oracle  -k 1 -o reports\task_01\oracle  --no-delete -y
 ```
 
 Expected and observed (2026-11-30):
@@ -90,23 +97,25 @@ again), so no run can silently reuse outdated artifacts. Stage modules are
 imported lazily — until their phase lands the CLI says so (exit 2) instead of
 pretending to succeed. `python -m repoforge ...` works too.
 
-The factory's own tests: `python -m pytest` (41 tests).
+The factory's own tests: `python -m pytest` (68 tests).
 
 ## Layout
 
 ```
-src/repoforge/        factory package: config, schemas, state machine,
-                      llm client, cli (analyzer/discovery/generator/harbor
-                      modules arrive with Phases 3-7)
-tests/                factory unit tests (config, schemas, state, llm, cli)
-generated_tasks/      Harbor task packages (task_01 = golden sample)
-  task_01/
+src/repoforge/        factory package: config, schemas, state machine, llm client,
+                      cli + stage modules: analyzer/, discovery/ (Phases 3-4),
+                      generator/, harbor/, quality/, reporting/ (Phases 5-7)
+tests/                factory unit tests
+reference_task/       hand-built Phase 1 sample (formerly generated_tasks/task_01)
+generated_tasks/      factory output: task_01..task_05 (from Phase 5 onward)
+  task_0X/
     instruction.md    the only file the evaluated agent sees
     task.toml         metadata incl. base_commit (schema_version 1.4)
-    environment/      Dockerfile: Click at the base commit
-    solution/         solve.sh + subcommand_aliases.patch (oracle)
+    environment/      Dockerfile: repo at the base commit
+    solution/         solve.sh + reference patch (oracle)
     tests/            test.sh, feature tests, fail_to_pass.json, pass_to_pass.json
-data/                 repository_baseline.json
+data/                 repository_baseline.json, knowledge_base.json,
+                      candidate_pool.json, approved_specs.json, pipeline_state.json
 docs/                 harbor_task_template_notes.md, harbor_task_schema.json
 reports/              baseline + container logs, validation summaries, failure cases
 vendor/               local clones/venvs (git-ignored)
@@ -127,10 +136,11 @@ Read `docs/harbor_task_template_notes.md` before touching packaging. Key points:
 ## Roadmap
 
 1. ✅ Phase 0 — foundation: tooling, pinned commit, baseline evidence
-2. ✅ Phase 1 — one manual Harbor task, NOP 0.0 / Oracle 1.0
-3. ✅ Phase 2 — factory core: schemas, stage machine, LLM client, CLI (+41 tests)
-4. ⬜ Phase 3 — repository analyzer (git/AST/tests/docs → knowledge base)
-5. ⬜ Phase 4 — feature discovery, novelty and diversity checks (→ 5 approved specs)
+2. ✅ Phase 1 — one manual Harbor task, NOP 0.0 / Oracle 1.0 (now `reference_task/`)
+3. ✅ Phase 2 — factory core: schemas, stage machine, LLM client, CLI
+4. ✅ Phase 3 — repository analyzer → `data/knowledge_base.json`
+5. ⏳ Phase 4 — discovery code + gates complete; live run awaits API credits,
+   then human approval of five features
 6. ⬜ Phase 5 — instruction/solution/test generation + patch validation
 7. ⬜ Phase 6 — Harbor package builder + automated NOP/Oracle for 5 tasks
 8. ⬜ Phase 7 — quality scoring, mutation testing, metrics, submission docs

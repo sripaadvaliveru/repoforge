@@ -1,5 +1,5 @@
 #!/bin/bash
-# Reference solution for repoforge/task_01.
+# Reference solution for repoforge/sample_task_01.
 # Applies the subcommand alias implementation on top of the base commit.
 set -euo pipefail
 

@@ -144,6 +144,7 @@ class Settings:
     llm_model: str
     llm_timeout_sec: float
     llm_max_retries: int
+    llm_max_tokens: int  # per-request output cap; 0 = provider default
 
     def validate(self) -> "Settings":
         """Fail fast on malformed or contradictory configuration."""
@@ -216,5 +217,6 @@ def load_settings() -> Settings:
         llm_model=optional("MODEL_NAME"),
         llm_timeout_sec=_float_setting("LLM_TIMEOUT_SEC", 60.0),
         llm_max_retries=_int_setting("LLM_MAX_RETRIES", 3),
+        llm_max_tokens=_int_setting("LLM_MAX_TOKENS", 16384),
     )
     return settings.validate()

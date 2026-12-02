@@ -45,6 +45,22 @@ def test_chat_returns_content_and_logs_usage(tmp_path):
     assert record["latency_ms"] >= 0
 
 
+def test_chat_sends_max_tokens_cap(tmp_path):
+    # Gateways (OpenRouter) require the balance to afford the requested
+    # max_tokens, so the client must send an explicit, configurable cap.
+    seen: dict = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.update(json.loads(request.content))
+        return ok_response("hello")
+
+    with make_client(tmp_path, handler) as client:
+        client.chat("unit-test", MESSAGES)
+
+    assert seen["max_tokens"] == load_settings().llm_max_tokens
+    assert seen["max_tokens"] > 0
+
+
 def test_retryable_status_is_retried_with_backoff(tmp_path):
     calls = {"n": 0}
     sleeps: list[float] = []

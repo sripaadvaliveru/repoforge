@@ -107,6 +107,10 @@ class LLMClient:
 
         model = model or self.settings.llm_model
         payload: dict[str, Any] = {"model": model, "messages": messages}
+        if self.settings.llm_max_tokens > 0:
+            # Cap the requested output: gateways like OpenRouter require the
+            # balance to afford the FULL requested max_tokens per call.
+            payload["max_tokens"] = self.settings.llm_max_tokens
         if extra:
             payload.update(extra)
 

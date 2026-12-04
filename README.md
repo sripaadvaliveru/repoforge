@@ -3,15 +3,54 @@
 Python pipeline that turns one pinned open-source repository into validated Harbor 0.25.x
 feature-development tasks (Innodata AI Hackathon, Track 1).
 
-**Current status — Phases 0–7 built:** foundation frozen, the reference task
-passes the full NOP/Oracle matrix, and the factory core, repository analyzer,
-feature discovery, task generator, Harbor packager/validator and the Phase 7
-reporter (mutation testing, weighted quality scoring, metrics, submission
-docs) are implemented with 121 unit tests (git-worktree gates, in-image
-manifest collection, an end-to-end NOP 0.0 / Oracle 1.0 smoke through real
-Harbor, and mutation scoring on a synthetic repo). Discovery's live run
-awaits API credits; then human approval of five features, generation,
-validation and the final report.
+## About
+
+Writing a high-quality software-engineering benchmark task by hand takes a
+day or more: invent a feature that doesn't exist yet, implement it, write
+tests that fail before and pass after, prove the old behaviour survived, and
+package everything so an automated evaluator can score it. RepoForge AI
+automates that loop end to end.
+
+Given **one** pinned repository (here: `pallets/click` @ `8.5.1`), the
+factory proposes *genuinely new* feature candidates, screens them with
+novelty and diversity gates, has a **human approve exactly five**, and turns
+each into a complete Harbor task package: an `instruction.md` (the only file
+the evaluated agent ever sees), a reference solution patch, feature tests
+verified to fail on the base commit and pass with the solution, and
+regression protection for everything that already worked.
+
+Three principles shape the design:
+
+- **Nothing is hardcoded.** No feature lists, test cases or task text live in
+  the source code — every task is generated per-repository at runtime from
+  `.env` inputs, and the tests are derived from that task's own instruction.
+- **A human is always in the loop.** The pipeline stops at the approval gate;
+  a person picks the five features before any task is built.
+- **Every claim is falsifiable.** Nothing is "trusted": tasks must score
+  **NOP 0.0** (agent does nothing → fail) and **Oracle 1.0** (reference
+  solution → pass) through real `harbor run` executions, quality is gated by
+  a weighted score, and reference solutions are mutation-tested to prove the
+  feature tests actually detect broken implementations.
+
+Two audiences interact with the project differently: **builders** drive the
+CLI (`repoforge doctor` → … → `repoforge report`), while **evaluators** never
+need RepoForge at all — they take a generated task folder and run
+`harbor run -p generated_tasks/task_0X -a <agent>`. Humans read the results
+in `reports/submission.md`.
+
+**Current status — Phases 0–7 built, live run in progress:** foundation
+frozen, the reference task passes the full NOP/Oracle matrix, and the factory
+core, repository analyzer, feature discovery, task generator, Harbor
+packager/validator and the Phase 7 reporter (mutation testing, weighted
+quality scoring, metrics, submission docs) are implemented with **132 unit
+tests** (git-worktree gates, in-image manifest collection, an end-to-end NOP
+0.0 / Oracle 1.0 smoke through real Harbor, and mutation scoring on a
+synthetic repo). The Phase 4 live run is **complete**: a 15-candidate pool
+novelty/diversity-screened, five features human-approved. Phase 5 generation
+is **running now** against a free-tier model gateway, with prompt-size
+budgets tuned to its limits (`GEN_MAX_*` in `.env`) and a self-healing edit
+gate that quotes the real source back to the model whenever it misquotes a
+snippet.
 
 ## Repository and base commit (frozen)
 
@@ -101,7 +140,7 @@ again), so no run can silently reuse outdated artifacts. Stage modules are
 imported lazily — until their phase lands the CLI says so (exit 2) instead of
 pretending to succeed. `python -m repoforge ...` works too.
 
-The factory's own tests: `python -m pytest` (100 tests).
+The factory's own tests: `python -m pytest` (132 tests).
 
 ## Layout
 
@@ -143,11 +182,13 @@ Read `docs/harbor_task_template_notes.md` before touching packaging. Key points:
 2. ✅ Phase 1 — one manual Harbor task, NOP 0.0 / Oracle 1.0 (now `reference_task/`)
 3. ✅ Phase 2 — factory core: schemas, stage machine, LLM client, CLI
 4. ✅ Phase 3 — repository analyzer → `data/knowledge_base.json`
-5. ⏳ Phase 4 — discovery code + gates complete; live run awaits API credits,
-   then human approval of five features
-6. ⏳ Phase 5 — generator built + tested (self-healing patch validation);
-   live run follows discovery
-7. ⏳ Phase 6 — Harbor packager/validator built + proven end-to-end
-   (NOP 0.0 / Oracle 1.0 on a synthetic probe task); runs on generated tasks
+5. ✅ Phase 4 — discovery live run complete: 15-candidate pool screened by the
+   novelty/diversity gates, five features human-approved (`data/approved_specs.json`)
+6. 🔄 Phase 5 — generator live run in progress (free-tier gateway: prompt-size
+   budgets tuned, self-healing edit gate quotes real source back on misquotes;
+   `task_01` generated, remaining tasks in flight)
+7. ✅ Phase 6 — Harbor packager/validator built + proven end-to-end
+   (NOP 0.0 / Oracle 1.0 through real Harbor); first run on generated tasks
+   follows generation
 8. ⏳ Phase 7 — quality scoring, mutation testing, metrics, submission docs
-   built + tested; live run follows the validated task set
+   built + tested; live report runs after validation

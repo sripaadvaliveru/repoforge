@@ -750,9 +750,25 @@ def edits_to_patch(root: Path, text: str) -> str:
                 if span is None:
                     snippet = "\n".join(piece_search.split("\n")[:4])
                     where = f" in {symbol}" if symbol else ""
+                    # The model cannot fix a misquote it cannot see: when the
+                    # symbol resolved, quote the real body back so the retry
+                    # copies the file instead of its memory of the file.
+                    actual = ""
+                    if within is not None:
+                        real = content[within[0] : within[1]].splitlines()
+                        if len(real) > 70:
+                            real = [
+                                *real[:35],
+                                "...",
+                                *real[-35:],
+                            ]
+                        actual = (
+                            "\nActual content of this definition (copy from "
+                            f"here, verbatim):\n" + "\n".join(real)
+                        )
                     raise EditError(
                         f"SEARCH snippet not found{where} in {rel_path} (copy it "
-                        f"verbatim, including indentation):\n{snippet}"
+                        f"verbatim, including indentation):\n{snippet}{actual}"
                     )
                 candidates.append((span[0], span[1], piece_replace))
 

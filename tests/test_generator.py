@@ -170,6 +170,37 @@ def test_edits_to_patch_rejects_unknown_search(tmp_path):
         prompts.edits_to_patch(tmp_path, reply)
 
 
+def test_failed_symbol_edit_feedback_quotes_the_real_body(tmp_path):
+    # A small model often misquotes a definition it cannot see (here it
+    # appends a signature closer that really lives earlier in the file).
+    # The feedback must hand back the actual body so the retry can copy it.
+    (tmp_path / "m.py").write_text(
+        "class Command:\n"
+        "    def __init__(self, hidden=False) -> None:\n"
+        "        self.hidden = hidden\n"
+        "\n"
+        "    def run(self):\n"
+        "        return 1\n",
+        encoding="utf-8",
+    )
+    reply = (
+        "FILE: m.py\n"
+        "SYMBOL: Command.__init__\n"
+        "<<<<<<< SEARCH\n"
+        "        self.hidden = hidden\n"
+        "    ) -> None:\n"
+        "=======\n"
+        "        self.hidden = hidden\n"
+        ">>>>>>> REPLACE\n"
+    )
+    with pytest.raises(prompts.EditError) as exc:
+        prompts.edits_to_patch(tmp_path, reply)
+    message = str(exc.value)
+    assert "Actual content of this definition" in message
+    assert "def __init__" in message
+    assert "self.hidden = hidden" in message
+
+
 def test_symbol_disambiguates_identical_snippets(tmp_path):
     (tmp_path / "m.py").write_text(
         "class A:\n"

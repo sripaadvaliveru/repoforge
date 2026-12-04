@@ -1,0 +1,171 @@
+{
+  "repository": "pallets/click",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "approved_at": "2026-12-04T13:23:05.705898Z",
+  "approved_by": "human",
+  "diversity_threshold": 0.6,
+  "specs": [
+    {
+      "id": "command_aliases",
+      "title": "Command Aliases",
+      "summary": "Allow commands to be defined with a list of aliases that trigger the same execution as the primary command name.",
+      "motivation": "Users often want to provide short-hand versions of long command names (e.g., 'ls' for 'list') without duplicating the command logic.",
+      "api_surface": [
+        "Command.aliases"
+      ],
+      "files_affected": [
+        "src/click/core.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "The evidence mentions shell aliases for setting defaults, not a built-in Command.aliases attribute for defining aliases within the application.",
+      "similarity_to": {
+        "json_param_type": 0.0857,
+        "option_grouping": 0.0938,
+        "max_occurrences_limit": 0.1081,
+        "prompt_on_missing": 0.1053,
+        "string_range_type": 0.0625,
+        "option_dependency": 0.125,
+        "custom_help_formatter": 0.2,
+        "group_env_prefix": 0.0857,
+        "echo_masked": 0.1515,
+        "help_string_templating": 0.2,
+        "nosuchcommand_suggestions": 0.1765,
+        "case_insensitive_choice": 0.1724,
+        "strict_confirmation_word": 0.1143,
+        "dynamic_prompt_default": 0.1935
+      },
+      "status": "approved",
+      "rejection_reason": null
+    },
+    {
+      "id": "json_param_type",
+      "title": "JSON Parameter Type",
+      "summary": "Introduce a built-in ParamType that automatically parses a JSON-formatted string into a Python dictionary or list.",
+      "motivation": "Many CLI tools need to accept complex configuration or data structures via a single option string.",
+      "api_surface": [
+        "JSONParamType"
+      ],
+      "files_affected": [
+        "src/click/types.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "no definition or mention of JSONParamType in source or docs",
+      "similarity_to": {
+        "command_aliases": 0.0857,
+        "option_grouping": 0.0606,
+        "max_occurrences_limit": 0.0513,
+        "prompt_on_missing": 0.0769,
+        "string_range_type": 0.1724,
+        "option_dependency": 0.0909,
+        "custom_help_formatter": 0.0588,
+        "group_env_prefix": 0.0556,
+        "echo_masked": 0.0857,
+        "help_string_templating": 0.0769,
+        "nosuchcommand_suggestions": 0.0811,
+        "case_insensitive_choice": 0.0625,
+        "strict_confirmation_word": 0.1471,
+        "dynamic_prompt_default": 0.0571
+      },
+      "status": "approved",
+      "rejection_reason": null
+    },
+    {
+      "id": "option_grouping",
+      "title": "Option Grouping in Help",
+      "summary": "Add a 'group' attribute to Option and update the HelpFormatter to group options together in the help output.",
+      "motivation": "For commands with many options, grouping them (e.g., 'Input Options', 'Output Options') makes the help text significantly more readable.",
+      "api_surface": [
+        "Option.group"
+      ],
+      "files_affected": [
+        "src/click/core.py",
+        "src/click/formatting.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "No evidence provided to suggest this feature exists.",
+      "similarity_to": {
+        "command_aliases": 0.0938,
+        "json_param_type": 0.0606,
+        "max_occurrences_limit": 0.1515,
+        "prompt_on_missing": 0.1143,
+        "string_range_type": 0.0333,
+        "option_dependency": 0.1786,
+        "custom_help_formatter": 0.1379,
+        "group_env_prefix": 0.129,
+        "echo_masked": 0.129,
+        "help_string_templating": 0.1143,
+        "nosuchcommand_suggestions": 0.0571,
+        "case_insensitive_choice": 0.1481,
+        "strict_confirmation_word": 0.125,
+        "dynamic_prompt_default": 0.1333
+      },
+      "status": "approved",
+      "rejection_reason": null
+    },
+    {
+      "id": "max_occurrences_limit",
+      "title": "Maximum Occurrences for Multiple Options",
+      "summary": "Add a 'max_occurrences' limit to options that have 'multiple=True' to restrict how many times an option can be provided.",
+      "motivation": "Ensures a user doesn't provide too many values for a parameter that is allowed to be multiple but has a logical upper bound.",
+      "api_surface": [
+        "Option.max_occurrences"
+      ],
+      "files_affected": [
+        "src/click/core.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "no definition or mention of max_occurrences in source or docs",
+      "similarity_to": {
+        "command_aliases": 0.1081,
+        "json_param_type": 0.0513,
+        "option_grouping": 0.1515,
+        "prompt_on_missing": 0.1842,
+        "string_range_type": 0.0882,
+        "option_dependency": 0.1471,
+        "custom_help_formatter": 0.1143,
+        "group_env_prefix": 0.1389,
+        "echo_masked": 0.1389,
+        "help_string_templating": 0.0714,
+        "nosuchcommand_suggestions": 0.0488,
+        "case_insensitive_choice": 0.0882,
+        "strict_confirmation_word": 0.1053,
+        "dynamic_prompt_default": 0.1429
+      },
+      "status": "approved",
+      "rejection_reason": null
+    },
+    {
+      "id": "prompt_on_missing",
+      "title": "Interactive Prompt for Missing Parameters",
+      "summary": "Add a 'prompt_on_missing' flag to Parameters that, when true, prompts the user for the value if the parameter was not provided on the CLI.",
+      "motivation": "Allows a CLI to be flexible, failing gracefully by asking for missing required information instead of just exiting with an error.",
+      "api_surface": [
+        "Parameter.prompt_on_missing"
+      ],
+      "files_affected": [
+        "src/click/core.py",
+        "src/click/termui.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "no definition or mention of prompt_on_missing in source or docs",
+      "similarity_to": {
+        "command_aliases": 0.1053,
+        "json_param_type": 0.0769,
+        "option_grouping": 0.1143,
+        "max_occurrences_limit": 0.1842,
+        "string_range_type": 0.0556,
+        "option_dependency": 0.2121,
+        "custom_help_formatter": 0.1429,
+        "group_env_prefix": 0.1053,
+        "echo_masked": 0.1351,
+        "help_string_templating": 0.0952,
+        "nosuchcommand_suggestions": 0.1282,
+        "case_insensitive_choice": 0.1176,
+        "strict_confirmation_word": 0.1944,
+        "dynamic_prompt_default": 0.2059
+      },
+      "status": "approved",
+      "rejection_reason": null
+    }
+  ]
+}

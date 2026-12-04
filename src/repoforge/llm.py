@@ -140,7 +140,20 @@ class LLMClient:
                         f"({last_error[:200]})"
                     )
                 if response.status_code in RETRYABLE_STATUS and attempt < attempts:
-                    self._backoff(attempt, attempts)
+                    # Gateways that throttle send retry_after (seconds); honour
+                    # it instead of retrying inside the same busy window.
+                    wait: Any = None
+                    try:
+                        body = response.json()
+                        wait = body.get("retry_after")
+                        if wait is None:
+                            wait = (body.get("error") or {}).get("retry_after")
+                    except (ValueError, AttributeError):
+                        pass
+                    if wait is not None:
+                        self._sleep(min(max(float(wait), 1.0), 90.0))
+                    else:
+                        self._backoff(attempt, attempts)
                     continue
                 raise LLMError(last_error)
 
@@ -153,6 +166,36 @@ class LLMClient:
                 raise LLMError(last_error) from e
 
             usage = data.get("usage") or {}
+            if content is None or content == "":
+                # Reasoning models can spend the whole output budget thinking
+                # and return finish_reason="length" with empty content.
+                reasoning = (
+                    (data["choices"][0].get("message") or {}).get("reasoning")
+                )
+                if reasoning:
+                    last_error = (
+                        "model returned only reasoning tokens (empty content) - "
+                        "raise LLM_MAX_TOKENS or use a non-reasoning model"
+                    )
+                else:
+                    last_error = "model returned empty content"
+                self._log(
+                    purpose,
+                    model,
+                    int(usage.get("prompt_tokens") or 0),
+                    int(usage.get("completion_tokens") or 0),
+                    started,
+                    attempt,
+                    ok=False,
+                    error=last_error,
+                )
+                if attempt < attempts:
+                    # Empty content can be a one-off: the model sometimes
+                    # thinks past the output cap. Retry before giving up.
+                    self._backoff(attempt, attempts)
+                    continue
+                raise LLMError(last_error)
+
             self._log(
                 purpose,
                 model,
@@ -162,8 +205,6 @@ class LLMClient:
                 attempt,
                 ok=True,
             )
-            if content is None:
-                raise LLMError("model returned empty content")
             return content
 
         raise LLMError(f"failed after {attempts} attempt(s); last error: {last_error}")

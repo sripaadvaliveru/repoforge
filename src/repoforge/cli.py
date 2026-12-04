@@ -88,7 +88,7 @@ def _harbor_exe() -> str | None:
     found = shutil.which("harbor")
     if found:
         return found
-    for name in ("harbor.exe", "harbor"):
+    for name in ("harbor.exe", "harbor.cmd", "harbor"):
         candidate = PROJECT_ROOT / ".venv" / "Scripts" / name
         if candidate.is_file():
             return str(candidate)

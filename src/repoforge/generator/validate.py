@@ -13,6 +13,7 @@ model (self-healing, see reports/failure_cases.md).
 
 from __future__ import annotations
 
+import ast
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -42,6 +43,59 @@ class TaskValidation:
 def _tail(text: str, n: int = _TAIL_LINES) -> str:
     lines = [ln for ln in text.splitlines() if ln.strip()]
     return "\n".join(lines[-n:])
+
+
+def _result_ids(output: str) -> tuple[set[str], set[str]]:
+    """Return (passed, failed) node ids from pytest's ``-rA`` summary."""
+    passed: set[str] = set()
+    failed: set[str] = set()
+    for line in output.splitlines():
+        if line.startswith("PASSED "):
+            passed.add(line[len("PASSED ") :].strip())
+        elif line.startswith("FAILED "):
+            failed.add(line[len("FAILED ") :].strip())
+    return passed, failed
+
+
+def _remove_tests(path: Path, names: set[str]) -> None:
+    """Delete top-level test functions named in *names* from *path*.
+
+    Tests that already pass on the base commit are not fail-to-pass tests: on
+    the base they pass, so they prove nothing about the feature (a common case
+    is asserting ``TypeError`` for a new keyword argument, which the base also
+    raises for not knowing the keyword). Dropping them keeps the remaining
+    suite exactly fail-to-pass without discarding an otherwise good file.
+    """
+    source = path.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+
+    def matching(nodes: list[ast.stmt]) -> list[ast.stmt]:
+        return [
+            n
+            for n in nodes
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and n.name in names
+        ]
+
+    targets = matching(tree.body)
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef):
+            targets.extend(matching(node.body))
+    if not targets:
+        return
+
+    lines = source.splitlines(keepends=True)
+    spans = sorted(
+        (
+            min([n.lineno, *(d.lineno for d in n.decorator_list)]),
+            n.end_lineno,
+        )
+        for n in targets
+        if n.end_lineno is not None
+    )
+    for start, end in reversed(spans):
+        del lines[start - 1 : end]
+    path.write_text("".join(lines), encoding="utf-8")
 
 
 def validate_task(
@@ -78,14 +132,46 @@ def validate_task(
             detail=f"no tests collected from {rel_feature}",
         )
 
-    base_run = run_pytest(settings, worktree, ["-q", "--tb=no", rel_feature], timeout=timeout)
+    base_run = run_pytest(
+        settings, worktree, ["-q", "--tb=no", "-rA", rel_feature], timeout=timeout
+    )
     if base_run.errors:
         return TaskValidation(
             ok=False,
             stage="base_feature",
             detail=f"collection/fixture errors on base:\n{_tail(base_run.output)}",
         )
-    if base_run.passed > 0:
+
+    passed, failed = _result_ids(base_run.output)
+    trimmed = 0
+    if passed and failed:
+        # Some tests pass on base: they cannot be fail-to-pass. Drop them and
+        # keep the genuinely failing ones instead of rejecting a useful file.
+        names = {pid.split("::")[-1].split("[", 1)[0] for pid in passed}
+        _remove_tests(feature_test_path, names)
+        shutil.copy(feature_test_path, staged)
+        trimmed = len(passed)
+        ids = collect_node_ids(settings, worktree, rel_feature)
+        if not ids:
+            return TaskValidation(
+                ok=False,
+                stage="base_feature",
+                detail=(
+                    "every generated test passed on the untouched base and was "
+                    "removed; nothing tests the new feature"
+                ),
+            )
+        base_run = run_pytest(
+            settings, worktree, ["-q", "--tb=no", "-rA", rel_feature], timeout=timeout
+        )
+        if base_run.errors:
+            return TaskValidation(
+                ok=False,
+                stage="base_feature",
+                detail=f"collection/fixture errors on base:\n{_tail(base_run.output)}",
+            )
+
+    if base_run.passed > 0 or base_run.failed == 0:
         return TaskValidation(
             ok=False,
             stage="base_feature",
@@ -106,6 +192,8 @@ def validate_task(
             f2p_ids=ids,
         )
     base_summary = f"{base_run.failed}/{len(ids)} failed on base (as required)"
+    if trimmed:
+        base_summary += f"; dropped {trimmed} that passed on base"
 
     # 3. Apply the patch; feature tests must all pass now.
     apply_run = run_cmd(["git", "apply", str(patch_path)], cwd=worktree, timeout=120)

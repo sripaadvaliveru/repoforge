@@ -21,6 +21,7 @@ from repoforge.generator.worktree import (
     create_worktree,
     install_editable,
     remove_worktree,
+    reset_worktree,
     restore_baseline_install,
 )
 from repoforge.llm import LLMClient
@@ -54,6 +55,17 @@ def _load_kb(state: StateMachine) -> RepoAnalysis:
 
 def _chat(client: LLMClient, purpose: str, messages: list[dict[str, str]]) -> str:
     return prompts.strip_code_fences(client.chat(purpose, messages))
+
+
+def _reply_to_patch(root: Path, reply: str) -> str:
+    """Build an applicable patch from a model reply.
+
+    The prompt asks for SEARCH/REPLACE blocks (robust for small models); a
+    legacy unified diff is still accepted and repaired if returned.
+    """
+    if reply.lstrip().startswith("diff --git"):
+        return prompts.repair_unified_diff(reply)
+    return prompts.edits_to_patch(root, reply)
 
 
 def _write(path: Path, content: str) -> None:
@@ -111,6 +123,9 @@ def _generate_one(
     try:
         install_editable(settings, worktree)
         for attempt in range(1, settings.generation_max_attempts + 1):
+            # validate_task applies the patch to the worktree; start every
+            # attempt from the pristine base or a stale patch blocks apply.
+            reset_worktree(worktree)
             if instruction is None:
                 instruction = _chat(
                     client,
@@ -119,11 +134,21 @@ def _generate_one(
                 )
                 _write(instruction_path, instruction)
             if patch is None:
-                patch = _chat(
+                reply = _chat(
                     client,
                     f"solution-{task_id}",
                     prompts.solution_messages(spec, kb, instruction, root, feedback),
                 )
+                _write(task_dir / "solution" / f"{slug}.reply.txt", reply)
+                try:
+                    patch = _reply_to_patch(root, reply)
+                except prompts.EditError as e:
+                    feedback = f"[gate 'edits']\n{e}"
+                    print(
+                        f"  {task_id} attempt {attempt}: unusable edit reply "
+                        f"({str(e).splitlines()[0]}) -> retrying"
+                    )
+                    continue
                 _write(patch_path, patch)
             if tests is None:
                 tests = _chat(

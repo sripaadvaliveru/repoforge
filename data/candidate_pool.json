@@ -1,0 +1,497 @@
+{
+  "repository": "pallets/click",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "generated_at": "2026-12-03T14:45:56.234089Z",
+  "candidates": [
+    {
+      "id": "command_aliases",
+      "title": "Command Aliases",
+      "summary": "Allow commands to be defined with a list of aliases that trigger the same execution as the primary command name.",
+      "motivation": "Users often want to provide short-hand versions of long command names (e.g., 'ls' for 'list') without duplicating the command logic.",
+      "api_surface": [
+        "Command.aliases"
+      ],
+      "files_affected": [
+        "src/click/core.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "The evidence mentions shell aliases for setting defaults, not a built-in Command.aliases attribute for defining aliases within the application.",
+      "similarity_to": {
+        "json_param_type": 0.0857,
+        "option_grouping": 0.0938,
+        "max_occurrences_limit": 0.1081,
+        "prompt_on_missing": 0.1053,
+        "string_range_type": 0.0625,
+        "option_dependency": 0.125,
+        "custom_help_formatter": 0.2,
+        "group_env_prefix": 0.0857,
+        "echo_masked": 0.1515,
+        "help_string_templating": 0.2,
+        "nosuchcommand_suggestions": 0.1765,
+        "case_insensitive_choice": 0.1724,
+        "strict_confirmation_word": 0.1143,
+        "dynamic_prompt_default": 0.1935
+      },
+      "status": "approved",
+      "rejection_reason": null
+    },
+    {
+      "id": "json_param_type",
+      "title": "JSON Parameter Type",
+      "summary": "Introduce a built-in ParamType that automatically parses a JSON-formatted string into a Python dictionary or list.",
+      "motivation": "Many CLI tools need to accept complex configuration or data structures via a single option string.",
+      "api_surface": [
+        "JSONParamType"
+      ],
+      "files_affected": [
+        "src/click/types.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "no definition or mention of JSONParamType in source or docs",
+      "similarity_to": {
+        "command_aliases": 0.0857,
+        "option_grouping": 0.0606,
+        "max_occurrences_limit": 0.0513,
+        "prompt_on_missing": 0.0769,
+        "string_range_type": 0.1724,
+        "option_dependency": 0.0909,
+        "custom_help_formatter": 0.0588,
+        "group_env_prefix": 0.0556,
+        "echo_masked": 0.0857,
+        "help_string_templating": 0.0769,
+        "nosuchcommand_suggestions": 0.0811,
+        "case_insensitive_choice": 0.0625,
+        "strict_confirmation_word": 0.1471,
+        "dynamic_prompt_default": 0.0571
+      },
+      "status": "approved",
+      "rejection_reason": null
+    },
+    {
+      "id": "nosuchcommand_suggestions",
+      "title": "Command Suggestions on Failure",
+      "summary": "Modify NoSuchCommand to include a list of suggested similar commands using string distance when a command is not found.",
+      "motivation": "Improves user experience by helping users recover from typos when invoking subcommands.",
+      "api_surface": [
+        "NoSuchCommand.suggestions"
+      ],
+      "files_affected": [
+        "src/click/exceptions.py",
+        "src/click/core.py"
+      ],
+      "novelty": "exists",
+      "novelty_evidence": "already defined in source: NoSuchCommand",
+      "similarity_to": {
+        "command_aliases": 0.1765,
+        "json_param_type": 0.0811,
+        "option_grouping": 0.0571,
+        "max_occurrences_limit": 0.0488,
+        "prompt_on_missing": 0.1282,
+        "string_range_type": 0.0588,
+        "option_dependency": 0.0857,
+        "custom_help_formatter": 0.0857,
+        "group_env_prefix": 0.0526,
+        "echo_masked": 0.0811,
+        "help_string_templating": 0.1282,
+        "case_insensitive_choice": 0.0909,
+        "strict_confirmation_word": 0.0789,
+        "dynamic_prompt_default": 0.0833
+      },
+      "status": "rejected",
+      "rejection_reason": "already exists"
+    },
+    {
+      "id": "option_grouping",
+      "title": "Option Grouping in Help",
+      "summary": "Add a 'group' attribute to Option and update the HelpFormatter to group options together in the help output.",
+      "motivation": "For commands with many options, grouping them (e.g., 'Input Options', 'Output Options') makes the help text significantly more readable.",
+      "api_surface": [
+        "Option.group"
+      ],
+      "files_affected": [
+        "src/click/core.py",
+        "src/click/formatting.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "No evidence provided to suggest this feature exists.",
+      "similarity_to": {
+        "command_aliases": 0.0938,
+        "json_param_type": 0.0606,
+        "max_occurrences_limit": 0.1515,
+        "prompt_on_missing": 0.1143,
+        "string_range_type": 0.0333,
+        "option_dependency": 0.1786,
+        "custom_help_formatter": 0.1379,
+        "group_env_prefix": 0.129,
+        "echo_masked": 0.129,
+        "help_string_templating": 0.1143,
+        "nosuchcommand_suggestions": 0.0571,
+        "case_insensitive_choice": 0.1481,
+        "strict_confirmation_word": 0.125,
+        "dynamic_prompt_default": 0.1333
+      },
+      "status": "approved",
+      "rejection_reason": null
+    },
+    {
+      "id": "max_occurrences_limit",
+      "title": "Maximum Occurrences for Multiple Options",
+      "summary": "Add a 'max_occurrences' limit to options that have 'multiple=True' to restrict how many times an option can be provided.",
+      "motivation": "Ensures a user doesn't provide too many values for a parameter that is allowed to be multiple but has a logical upper bound.",
+      "api_surface": [
+        "Option.max_occurrences"
+      ],
+      "files_affected": [
+        "src/click/core.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "no definition or mention of max_occurrences in source or docs",
+      "similarity_to": {
+        "command_aliases": 0.1081,
+        "json_param_type": 0.0513,
+        "option_grouping": 0.1515,
+        "prompt_on_missing": 0.1842,
+        "string_range_type": 0.0882,
+        "option_dependency": 0.1471,
+        "custom_help_formatter": 0.1143,
+        "group_env_prefix": 0.1389,
+        "echo_masked": 0.1389,
+        "help_string_templating": 0.0714,
+        "nosuchcommand_suggestions": 0.0488,
+        "case_insensitive_choice": 0.0882,
+        "strict_confirmation_word": 0.1053,
+        "dynamic_prompt_default": 0.1429
+      },
+      "status": "approved",
+      "rejection_reason": null
+    },
+    {
+      "id": "prompt_on_missing",
+      "title": "Interactive Prompt for Missing Parameters",
+      "summary": "Add a 'prompt_on_missing' flag to Parameters that, when true, prompts the user for the value if the parameter was not provided on the CLI.",
+      "motivation": "Allows a CLI to be flexible, failing gracefully by asking for missing required information instead of just exiting with an error.",
+      "api_surface": [
+        "Parameter.prompt_on_missing"
+      ],
+      "files_affected": [
+        "src/click/core.py",
+        "src/click/termui.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "no definition or mention of prompt_on_missing in source or docs",
+      "similarity_to": {
+        "command_aliases": 0.1053,
+        "json_param_type": 0.0769,
+        "option_grouping": 0.1143,
+        "max_occurrences_limit": 0.1842,
+        "string_range_type": 0.0556,
+        "option_dependency": 0.2121,
+        "custom_help_formatter": 0.1429,
+        "group_env_prefix": 0.1053,
+        "echo_masked": 0.1351,
+        "help_string_templating": 0.0952,
+        "nosuchcommand_suggestions": 0.1282,
+        "case_insensitive_choice": 0.1176,
+        "strict_confirmation_word": 0.1944,
+        "dynamic_prompt_default": 0.2059
+      },
+      "status": "approved",
+      "rejection_reason": null
+    },
+    {
+      "id": "case_insensitive_choice",
+      "title": "Case-Insensitive Choice Type",
+      "summary": "Add a 'case_insensitive' boolean to the Choice type to allow matching input regardless of casing.",
+      "motivation": "Users frequently prefer not to worry about capitalization when selecting from a list of predefined choices.",
+      "api_surface": [
+        "Choice.case_insensitive"
+      ],
+      "files_affected": [
+        "src/click/types.py"
+      ],
+      "novelty": "exists",
+      "novelty_evidence": "already defined in source: Choice",
+      "similarity_to": {
+        "command_aliases": 0.1724,
+        "json_param_type": 0.0625,
+        "option_grouping": 0.1481,
+        "max_occurrences_limit": 0.0882,
+        "prompt_on_missing": 0.1176,
+        "string_range_type": 0.1111,
+        "option_dependency": 0.1429,
+        "custom_help_formatter": 0.1429,
+        "group_env_prefix": 0.0625,
+        "echo_masked": 0.1333,
+        "help_string_templating": 0.1515,
+        "nosuchcommand_suggestions": 0.0909,
+        "strict_confirmation_word": 0.1667,
+        "dynamic_prompt_default": 0.1379
+      },
+      "status": "rejected",
+      "rejection_reason": "already exists"
+    },
+    {
+      "id": "string_range_type",
+      "title": "String Length Range Type",
+      "summary": "Introduce a StringRange type that validates that a string input falls within a specific length range (min/max).",
+      "motivation": "Commonly needed for validating identifiers, usernames, or codes that have strict length requirements.",
+      "api_surface": [
+        "StringRange"
+      ],
+      "files_affected": [
+        "src/click/types.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "no definition or mention of StringRange in source or docs",
+      "similarity_to": {
+        "command_aliases": 0.0625,
+        "json_param_type": 0.1724,
+        "option_grouping": 0.0333,
+        "max_occurrences_limit": 0.0882,
+        "prompt_on_missing": 0.0556,
+        "option_dependency": 0.1034,
+        "custom_help_formatter": 0.1034,
+        "group_env_prefix": 0.0303,
+        "echo_masked": 0.0968,
+        "help_string_templating": 0.0857,
+        "nosuchcommand_suggestions": 0.0588,
+        "case_insensitive_choice": 0.1111,
+        "strict_confirmation_word": 0.1667,
+        "dynamic_prompt_default": 0.0645
+      },
+      "status": "proposed",
+      "rejection_reason": null
+    },
+    {
+      "id": "option_dependency",
+      "title": "Declarative Option Dependency",
+      "summary": "Add a 'required_if' parameter to Option that makes the option required only if another specific option is present.",
+      "motivation": "Avoids writing boilerplate callback logic to handle conditional requirements between parameters.",
+      "api_surface": [
+        "Option.required_if"
+      ],
+      "files_affected": [
+        "src/click/core.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "no definition or mention of required_if in source or docs",
+      "similarity_to": {
+        "command_aliases": 0.125,
+        "json_param_type": 0.0909,
+        "option_grouping": 0.1786,
+        "max_occurrences_limit": 0.1471,
+        "prompt_on_missing": 0.2121,
+        "string_range_type": 0.1034,
+        "custom_help_formatter": 0.1724,
+        "group_env_prefix": 0.0909,
+        "echo_masked": 0.1613,
+        "help_string_templating": 0.1111,
+        "nosuchcommand_suggestions": 0.0857,
+        "case_insensitive_choice": 0.1429,
+        "strict_confirmation_word": 0.2333,
+        "dynamic_prompt_default": 0.1667
+      },
+      "status": "proposed",
+      "rejection_reason": null
+    },
+    {
+      "id": "custom_help_formatter",
+      "title": "Command-Specific Help Formatter",
+      "summary": "Allow the Command class to accept a 'help_formatter' instance to override the default formatting logic for that specific command.",
+      "motivation": "Different commands may require radically different help layouts (e.g., a table of commands vs. a list) without subclassing the entire Command class.",
+      "api_surface": [
+        "Command.help_formatter"
+      ],
+      "files_affected": [
+        "src/click/core.py",
+        "src/click/formatting.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "no definition or mention of help_formatter in source or docs",
+      "similarity_to": {
+        "command_aliases": 0.2,
+        "json_param_type": 0.0588,
+        "option_grouping": 0.1379,
+        "max_occurrences_limit": 0.1143,
+        "prompt_on_missing": 0.1429,
+        "string_range_type": 0.1034,
+        "option_dependency": 0.1724,
+        "group_env_prefix": 0.0909,
+        "echo_masked": 0.125,
+        "help_string_templating": 0.2121,
+        "nosuchcommand_suggestions": 0.0857,
+        "case_insensitive_choice": 0.1429,
+        "strict_confirmation_word": 0.1562,
+        "dynamic_prompt_default": 0.25
+      },
+      "status": "proposed",
+      "rejection_reason": null
+    },
+    {
+      "id": "strict_confirmation_word",
+      "title": "Strict Confirmation Word",
+      "summary": "Add a 'confirmation_word' parameter to the confirm() function that requires the user to type a specific string (e.g., 'DELETE') to proceed.",
+      "motivation": "Prevents accidental data loss in destructive operations where a simple 'y' is too easy to enter accidentally.",
+      "api_surface": [
+        "confirm.confirmation_word"
+      ],
+      "files_affected": [
+        "src/click/termui.py"
+      ],
+      "novelty": "exists",
+      "novelty_evidence": "already defined in source: confirm",
+      "similarity_to": {
+        "command_aliases": 0.1143,
+        "json_param_type": 0.1471,
+        "option_grouping": 0.125,
+        "max_occurrences_limit": 0.1053,
+        "prompt_on_missing": 0.1944,
+        "string_range_type": 0.1667,
+        "option_dependency": 0.2333,
+        "custom_help_formatter": 0.1562,
+        "group_env_prefix": 0.0833,
+        "echo_masked": 0.2188,
+        "help_string_templating": 0.1944,
+        "nosuchcommand_suggestions": 0.0789,
+        "case_insensitive_choice": 0.1667,
+        "dynamic_prompt_default": 0.1515
+      },
+      "status": "rejected",
+      "rejection_reason": "already exists"
+    },
+    {
+      "id": "group_env_prefix",
+      "title": "Environment Variable Prefixing for Groups",
+      "summary": "Add an 'env_prefix' attribute to Group that automatically prefixes environment variable lookups for all child commands.",
+      "motivation": "Simplifies environment variable management in complex nested CLIs by namespacing them by group.",
+      "api_surface": [
+        "Group.env_prefix"
+      ],
+      "files_affected": [
+        "src/click/core.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "no definition or mention of env_prefix in source or docs",
+      "similarity_to": {
+        "command_aliases": 0.0857,
+        "json_param_type": 0.0556,
+        "option_grouping": 0.129,
+        "max_occurrences_limit": 0.1389,
+        "prompt_on_missing": 0.1053,
+        "string_range_type": 0.0303,
+        "option_dependency": 0.0909,
+        "custom_help_formatter": 0.0909,
+        "echo_masked": 0.1176,
+        "help_string_templating": 0.05,
+        "nosuchcommand_suggestions": 0.0526,
+        "case_insensitive_choice": 0.0625,
+        "strict_confirmation_word": 0.0833,
+        "dynamic_prompt_default": 0.0882
+      },
+      "status": "proposed",
+      "rejection_reason": null
+    },
+    {
+      "id": "echo_masked",
+      "title": "Masked Echo Utility",
+      "summary": "Add an 'echo_masked' function to utils that prints a string but replaces the middle characters with asterisks.",
+      "motivation": "Useful for displaying sensitive tokens or API keys in a way that confirms the value is present without revealing it fully.",
+      "api_surface": [
+        "echo_masked"
+      ],
+      "files_affected": [
+        "src/click/utils.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "no definition or mention of echo_masked in source or docs",
+      "similarity_to": {
+        "command_aliases": 0.1515,
+        "json_param_type": 0.0857,
+        "option_grouping": 0.129,
+        "max_occurrences_limit": 0.1389,
+        "prompt_on_missing": 0.1351,
+        "string_range_type": 0.0968,
+        "option_dependency": 0.1613,
+        "custom_help_formatter": 0.125,
+        "group_env_prefix": 0.1176,
+        "help_string_templating": 0.1351,
+        "nosuchcommand_suggestions": 0.0811,
+        "case_insensitive_choice": 0.1333,
+        "strict_confirmation_word": 0.2188,
+        "dynamic_prompt_default": 0.1562
+      },
+      "status": "proposed",
+      "rejection_reason": null
+    },
+    {
+      "id": "dynamic_prompt_default",
+      "title": "Callable Default for Prompts",
+      "summary": "Update the prompt() function to allow the 'default' argument to be a callable that is evaluated at runtime.",
+      "motivation": "Allows the default value of a prompt to be based on current system state or previous user input.",
+      "api_surface": [
+        "prompt.default_callable"
+      ],
+      "files_affected": [
+        "src/click/termui.py"
+      ],
+      "novelty": "exists",
+      "novelty_evidence": "already defined in source: prompt",
+      "similarity_to": {
+        "command_aliases": 0.1935,
+        "json_param_type": 0.0571,
+        "option_grouping": 0.1333,
+        "max_occurrences_limit": 0.1429,
+        "prompt_on_missing": 0.2059,
+        "string_range_type": 0.0645,
+        "option_dependency": 0.1667,
+        "custom_help_formatter": 0.25,
+        "group_env_prefix": 0.0882,
+        "echo_masked": 0.1562,
+        "help_string_templating": 0.1389,
+        "nosuchcommand_suggestions": 0.0833,
+        "case_insensitive_choice": 0.1379,
+        "strict_confirmation_word": 0.1515
+      },
+      "status": "rejected",
+      "rejection_reason": "already exists"
+    },
+    {
+      "id": "help_string_templating",
+      "title": "Contextual Help Templating",
+      "summary": "Allow the 'help' string of a Command to contain placeholders (e.g., {version}) that are populated from the Context during help generation.",
+      "motivation": "Allows help text to be dynamic based on the current version of the app or other context-specific metadata.",
+      "api_surface": [
+        "Command.help_template"
+      ],
+      "files_affected": [
+        "src/click/core.py",
+        "src/click/formatting.py"
+      ],
+      "novelty": "absent",
+      "novelty_evidence": "no definition or mention of help_template in source or docs",
+      "similarity_to": {
+        "command_aliases": 0.2,
+        "json_param_type": 0.0769,
+        "option_grouping": 0.1143,
+        "max_occurrences_limit": 0.0714,
+        "prompt_on_missing": 0.0952,
+        "string_range_type": 0.0857,
+        "option_dependency": 0.1111,
+        "custom_help_formatter": 0.2121,
+        "group_env_prefix": 0.05,
+        "echo_masked": 0.1351,
+        "nosuchcommand_suggestions": 0.1282,
+        "case_insensitive_choice": 0.1515,
+        "strict_confirmation_word": 0.1944,
+        "dynamic_prompt_default": 0.1389
+      },
+      "status": "proposed",
+      "rejection_reason": null
+    }
+  ],
+  "diversity_threshold": 0.6,
+  "discovery_notes": [
+    "model proposed 15 candidates",
+    "novelty: 11 absent, 4 already exist, 0 unclear"
+  ]
+}

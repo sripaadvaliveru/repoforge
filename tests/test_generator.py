@@ -108,6 +108,212 @@ def test_strip_code_fences():
     assert prompts.strip_code_fences("plain\n") == "plain\n"
 
 
+def test_repair_unified_diff_recounts_hunks_and_adds_newline():
+    raw = (
+        "diff --git a/pkg.py b/pkg.py\n"
+        "--- a/pkg.py\n"
+        "+++ b/pkg.py\n"
+        "@@ -1,1 +1,5 @@\n"
+        " def add(a, b):\n"
+        "-    return a + b\n"
+        "+    if a is None:\n"
+        "+        return b\n"
+        "+    return a + b"
+    )
+    fixed = prompts.repair_unified_diff(raw)
+    assert fixed.endswith("\n")
+    assert "@@ -1,2 +1,4 @@" in fixed
+
+
+def test_source_excerpt_keeps_matching_class_constructors():
+    root = Path("vendor/click")
+    excerpt, _ = prompts._source_excerpt(
+        root,
+        ["src/click/core.py"],
+        prompts._keywords(spec("command_aliases", "Command Aliases")),
+        prompts._surface_words(spec("command_aliases", "Command Aliases")),
+    )
+    assert "class Command" in excerpt
+    assert "def __init__" in excerpt
+    assert len(excerpt) <= prompts._MAX_SOURCE_CHARS
+
+
+def test_parse_edits_and_build_applicable_patch(tmp_path):
+    target = tmp_path / "pkg.py"
+    target.write_text("def add(a, b):\n    return a + b\n", encoding="utf-8")
+    reply = (
+        "FILE: pkg.py\n"
+        "<<<<<<< SEARCH\n"
+        "def add(a, b):\n"
+        "=======\n"
+        "def add(a, b, verbose=False):\n"
+        ">>>>>>> REPLACE\n"
+    )
+    patch = prompts.edits_to_patch(tmp_path, reply)
+    assert patch.startswith("diff --git a/pkg.py b/pkg.py")
+    # The diff must describe the real change.
+    assert "@@ -1,2 +1,2 @@" in patch
+    assert "+def add(a, b, verbose=False):" in patch
+
+
+def test_edits_to_patch_rejects_unknown_search(tmp_path):
+    (tmp_path / "pkg.py").write_text("x = 1\n", encoding="utf-8")
+    reply = (
+        "FILE: pkg.py\n"
+        "<<<<<<< SEARCH\n"
+        "y = 2\n"
+        "=======\n"
+        "y = 3\n"
+        ">>>>>>> REPLACE\n"
+    )
+    with pytest.raises(prompts.EditError):
+        prompts.edits_to_patch(tmp_path, reply)
+
+
+def test_failed_symbol_edit_feedback_quotes_the_real_body(tmp_path):
+    # A small model often misquotes a definition it cannot see (here it
+    # appends a signature closer that really lives earlier in the file).
+    # The feedback must hand back the actual body so the retry can copy it.
+    (tmp_path / "m.py").write_text(
+        "class Command:\n"
+        "    def __init__(self, hidden=False) -> None:\n"
+        "        self.hidden = hidden\n"
+        "\n"
+        "    def run(self):\n"
+        "        return 1\n",
+        encoding="utf-8",
+    )
+    reply = (
+        "FILE: m.py\n"
+        "SYMBOL: Command.__init__\n"
+        "<<<<<<< SEARCH\n"
+        "        self.hidden = hidden\n"
+        "    ) -> None:\n"
+        "=======\n"
+        "        self.hidden = hidden\n"
+        ">>>>>>> REPLACE\n"
+    )
+    with pytest.raises(prompts.EditError) as exc:
+        prompts.edits_to_patch(tmp_path, reply)
+    message = str(exc.value)
+    assert "Actual content of this definition" in message
+    assert "def __init__" in message
+    assert "self.hidden = hidden" in message
+
+
+def test_symbol_disambiguates_identical_snippets(tmp_path):
+    (tmp_path / "m.py").write_text(
+        "class A:\n"
+        "    hidden: bool\n"
+        "    def __init__(self):\n"
+        "        pass\n"
+        "\n"
+        "class B:\n"
+        "    hidden: bool\n"
+        "    def __init__(self):\n"
+        "        pass\n",
+        encoding="utf-8",
+    )
+    reply = (
+        "FILE: m.py\n"
+        "SYMBOL: B.__init__\n"
+        "<<<<<<< SEARCH\n"
+        "    hidden: bool\n"
+        "=======\n"
+        "    hidden: int\n"
+        ">>>>>>> REPLACE\n"
+    )
+    patch = prompts.edits_to_patch(tmp_path, reply)
+    assert " class B:\n-    hidden: bool\n+    hidden: int" in patch
+
+
+def test_fuzzy_match_rejects_window_with_wrong_boundary(tmp_path):
+    """A window ending on a *different* definition must not be spliced.
+
+    The model stitched lines either side of an omission marker, so its SEARCH
+    claimed ``def __repr__ / return "UUID"`` was directly followed by
+    ``class File(...)`` while the real file has another class in between. The
+    old fuzzy path accepted a 3-of-4-line window and the splice then left
+    ``class File(...)`` immediately before an orphaned body -> SyntaxError.
+    """
+    (tmp_path / "m.py").write_text(
+        "class A:\n"
+        "    def __repr__(self) -> str:\n"
+        "        return 'A'\n"
+        "\n"
+        "\n"
+        "class Other:\n"
+        "    mode = 1\n"
+        "\n"
+        "\n"
+        "class File:\n"
+        "    pass\n",
+        encoding="utf-8",
+    )
+    reply = (
+        "FILE: m.py\n"
+        "<<<<<<< SEARCH\n"
+        "    def __repr__(self) -> str:\n"
+        "        return 'A'\n"
+        "\n"
+        "class File:\n"
+        "=======\n"
+        "    def __repr__(self) -> str:\n"
+        "        return 'A'\n"
+        "\n"
+        "class New:\n"
+        "    pass\n"
+        "\n"
+        "class File:\n"
+        ">>>>>>> REPLACE\n"
+    )
+    with pytest.raises(prompts.EditError, match="not found"):
+        prompts.edits_to_patch(tmp_path, reply)
+
+
+def test_edits_tolerate_omitted_blank_lines(tmp_path):
+    (tmp_path / "m.py").write_text(
+        "class A:\n"
+        "    def __init__(self):\n"
+        "        self.x = x\n"
+        "\n"
+        "    def info(self):\n"
+        "        return {}\n",
+        encoding="utf-8",
+    )
+    # The model dropped the blank line between the two definitions, exactly
+    # the failure seen with the free model.
+    reply = (
+        "FILE: m.py\n"
+        "SYMBOL: A.__init__\n"
+        "<<<<<<< SEARCH\n"
+        "        self.x = x\n"
+        "    def info(self):\n"
+        "=======\n"
+        "        self.x = x\n"
+        "        self.aliases = []\n"
+        "    def info(self):\n"
+        ">>>>>>> REPLACE\n"
+    )
+    patch = prompts.edits_to_patch(tmp_path, reply)
+    assert "+        self.aliases = []" in patch
+
+
+def test_edits_to_patch_rejects_looping_reply(tmp_path):
+    (tmp_path / "pkg.py").write_text("x = 1\n", encoding="utf-8")
+    block = (
+        "FILE: pkg.py\n"
+        "<<<<<<< SEARCH\n"
+        "x = 1\n"
+        "=======\n"
+        "x = 2\n"
+        ">>>>>>> REPLACE\n"
+    )
+    with pytest.raises(prompts.EditError, match="looping"):
+        prompts.edits_to_patch(tmp_path, block * 4)
+
+
+
 def _kb() -> RepoAnalysis:
     if KNOWLEDGE_BASE.is_file():
         return RepoAnalysis.model_validate_json(KNOWLEDGE_BASE.read_text(encoding="utf-8"))
@@ -234,6 +440,28 @@ def test_validate_task_rejects_tests_that_already_pass(isolated_worktree, synthe
     assert "already pass on the untouched base" in result.detail
 
 
+def test_validate_task_drops_tests_that_pass_on_base(
+    isolated_worktree, synthetic, tmp_path
+):
+    settings, worktree = isolated_worktree
+    tests = tmp_path / "test_feature_mixed.py"
+    tests.write_text(
+        "import pkg\n\n"
+        "def test_multiply_basic():\n    assert pkg.multiply(2, 3) == 6\n\n"
+        "def test_add_trivial():\n    assert pkg.add(1, 2) == 3\n",
+        encoding="utf-8",
+    )
+
+    result = validate_task(settings, worktree, synthetic.patch_ok, tests)
+
+    assert result.ok, result.detail
+    assert result.f2p_ids == ["tests/test_feature_mixed.py::test_multiply_basic"]
+    body = tests.read_text(encoding="utf-8")
+    assert "test_multiply_basic" in body
+    assert "test_add_trivial" not in body
+    assert "dropped 1" in result.base_summary
+
+
 # --- failure routing -----------------------------------------------------------
 
 
@@ -312,6 +540,7 @@ def test_generate_retries_failed_gate_and_writes_task_set(tmp_path, monkeypatch)
         lambda settings, task_id: (tmp_path / task_id).mkdir() or tmp_path / task_id,
     )
     monkeypatch.setattr("repoforge.generator.install_editable", lambda *a: None)
+    monkeypatch.setattr("repoforge.generator.reset_worktree", lambda *a: None)
     monkeypatch.setattr("repoforge.generator.remove_worktree", lambda *a: None)
     monkeypatch.setattr("repoforge.generator.restore_baseline_install", lambda *a: None)
     monkeypatch.setattr("repoforge.generator.TASKS_DIR", tmp_path / "generated_tasks")

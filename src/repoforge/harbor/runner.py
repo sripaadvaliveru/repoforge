@@ -26,7 +26,7 @@ def find_harbor() -> str | None:
     found = shutil.which("harbor")
     if found:
         return found
-    for name in ("harbor.exe", "harbor"):
+    for name in ("harbor.exe", "harbor.cmd", "harbor"):
         candidate = Path(sys.executable).parent / name
         if candidate.is_file():
             return str(candidate)

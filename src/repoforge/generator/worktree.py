@@ -100,6 +100,25 @@ def remove_worktree(settings: Settings, task_id: str) -> None:
     run_cmd(["git", "-C", str(clone), "worktree", "prune"])
 
 
+def reset_worktree(path: Path) -> None:
+    """Return a worktree to its pristine base state.
+
+    ``validate_task`` applies the candidate patch to the worktree. Between
+    generation attempts that patch must be reverted or the next attempt's
+    ``git apply --check`` sees a dirty tree and fails.
+    """
+    for args in (
+        ["git", "-C", str(path), "reset", "--hard", "HEAD"],
+        ["git", "-C", str(path), "clean", "-fdq"],
+    ):
+        proc = run_cmd(args)
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"could not reset worktree {path}: "
+                f"{(proc.stderr or proc.stdout).strip()}"
+            )
+
+
 def install_editable(settings: Settings, target: Path) -> Path:
     """Install *target* (worktree or clone) into the baseline venv via uv."""
     python = venv_python(settings.baseline_venv)
